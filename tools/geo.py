@@ -13,10 +13,10 @@ pyproj.network.set_network_enabled(True)
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 _g = TransformerGroup("EPSG:4267", "EPSG:4326", always_xy=True,
-                      area_of_interest=pyproj.aoi.AreaOfInterest(-67.1, 45.0, -66.5, 45.6))
+                      area_of_interest=pyproj.aoi.AreaOfInterest(-67.5, 44.7, -66.5, 45.6))
 _n27_to_wgs = _g.transformers[0]                       # NTv2 (Canada) grid shift
 _wgs_to_n27 = TransformerGroup("EPSG:4326", "EPSG:4267", always_xy=True,
-                      area_of_interest=pyproj.aoi.AreaOfInterest(-67.1, 45.0, -66.5, 45.6)).transformers[0]
+                      area_of_interest=pyproj.aoi.AreaOfInterest(-67.5, 44.7, -66.5, 45.6)).transformers[0]
 _utm27 = Transformer.from_crs("EPSG:4267", "EPSG:26719", always_xy=True)
 _utm27i = Transformer.from_crs("EPSG:26719", "EPSG:4267", always_xy=True)
 _utm84 = Transformer.from_crs("EPSG:4326", "EPSG:32619", always_xy=True)
@@ -26,6 +26,8 @@ def n27utm_to_ll(e, n):
     lon, lat = _utm27i.transform(e, n); return _n27_to_wgs.transform(lon, lat)
 def ll_to_n27utm(lon, lat):
     lo, la = _wgs_to_n27.transform(lon, lat); return _utm27.transform(lo, la)
+def n27_to_wgs(lon, lat): return _n27_to_wgs.transform(lon, lat)
+def wgs_to_n27(lon, lat): return _wgs_to_n27.transform(lon, lat)
 def ll_to_scene(lon, lat): return _utm84.transform(lon, lat)
 def scene_to_ll(e, n): return _utm84i.transform(e, n)
 
@@ -63,6 +65,7 @@ def osm_lines(kinds=("water",)):
         k = ("water" if (t.get("natural") == "water" or w["id"] in water_members or t.get("waterway") == "riverbank") else
              "river" if t.get("waterway") in ("river",) else
              "stream" if t.get("waterway") in ("stream", "canal") else
+             "coast" if t.get("natural") == "coastline" else
              "road" if "highway" in t else "rail" if "railway" in t else None)
         if k in kinds:
             yield k, t, [nodes[r] for r in w["nodes"] if r in nodes]

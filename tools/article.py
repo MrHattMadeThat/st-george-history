@@ -235,3 +235,19 @@ LANDMARKS = [
     ("Piskahegan covered bridge", "landmark", (4, 255, 385), "Where the Great Road crosses the Piskahegan River."),
     ("Pleasant Mountain", "nature", (4, 672, 315), "Site of the fire tower and the Mount Pleasant Mine."),
 ]
+
+# dated moments for the timeline: (year, title, note, where) with where = "set:key" or "set:key:label"
+EVENTS = [
+    (1781, "Loyalists settle Upper L'Etang", "Real settlement on the tidal L'Etang River begins late in 1781, after the American Revolution sends Loyalist refugees north.", "letang"),
+    (1847, "Stephen Spinney is buried", "In the small Spinney cemetery off the Poor House Hill Road.", "letang:7"),
+    (1851, "Ann Hatt dies", "Wife of Windsor Hatt, born 1797. Her marble stone stands alone on the Thorp homestead.", "letang:18"),
+    (1870, "George Spear's sawmill at its best", "The water-powered mill where the Spear Road crosses Messenette Stream.", "spear:15"),
+    (1903, "Fire at Second Falls", "On 3 June fire burns 22 buildings from Winder Stream north toward Second Falls, with two million feet of sawn pine.", "bonny"),
+    (1908, "Hay still cut at Spear's", "Hay is cut on the meadows west of Alex Spear's homestead as late as 1908.", "spear:11"),
+    (1935, "Trains to St. Stephen stop", "Railway service from Central Bonny River to St. Stephen ends.", "bonny"),
+    (1940, "Upper L'Etang school closes", "Once it served 18 homes and 42 children.", "letang:S"),
+    (1943, "First pulpwood cut", "T. A. Sullivan cuts the area's first pulpwood near Dan Cameron's.", "spear:20"),
+    (1954, "Station and tracks removed", "The Central Bonny River station and the \"Y\" to St. George go.", "bonny"),
+    (1967, "Central Bonny River school closes", "In June 1967. By 1984 a few homes and a church are left.", "bonny"),
+    (1984, "The article is published", "Spinney and Grearson's history appears in the Saint Croix Courier on 11 April 1984.", None),
+]

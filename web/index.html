@@ -2,199 +2,67 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Charlotte County Abandoned Settlements</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<title>St. George History</title>
+<meta name="description" content="Old maps and records of St. George, New Brunswick, laid over the real ground: the granite industry, abandoned settlements and Crown land grants.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<style>
-/* Layout: full-bleed 3D survey view; a sheet-margin panel on the left (bottom sheet on phones);
-   layer controls float top-right like a map legend; a site card opens over the view. */
-:root {
-  --paper: #f2f0e8;        /* panel ground: survey-sheet paper */
-  --paper-2: #e6e3d7;
-  --ink: #24211c;          /* map ink */
-  --ink-2: #5e584d;
-  --rule: #cfcabb;
-  --spruce: #2f5d4e;       /* accent */
-  --spruce-ink: #ffffff;
-  --water: #5d86a3;
-  --sky-top: #b9cbd6; --sky-bot: #e9ece6;
-  --shadow: 0 6px 24px rgba(30, 28, 22, .18);
-  --f-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
-  --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-  --panel-w: 380px;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --paper: #1d1f1c; --paper-2: #272a26; --ink: #e8e5da; --ink-2: #aaa596; --rule: #3a3d37;
-  --spruce: #6fb39a; --spruce-ink: #10201a; --water: #8db4cf; --sky-top: #20282d; --sky-bot: #3a3f3c;
-  --shadow: 0 6px 24px rgba(0,0,0,.45); color-scheme: dark } }
-:root[data-theme="dark"] {
-  --paper: #1d1f1c; --paper-2: #272a26; --ink: #e8e5da; --ink-2: #aaa596; --rule: #3a3d37;
-  --spruce: #6fb39a; --spruce-ink: #10201a; --water: #8db4cf; --sky-top: #20282d; --sky-bot: #3a3f3c;
-  --shadow: 0 6px 24px rgba(0,0,0,.45); color-scheme: dark }
-html, body { height: 100%; margin: 0; }
-[hidden] { display: none !important; }
-body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--f-body); overflow: hidden; }
-* { box-sizing: border-box; }
-button, input { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--spruce); outline-offset: 2px; }
-
-.app { position: relative; height: 100%; display: grid; grid-template-columns: var(--panel-w) 1fr; }
-.view { position: relative; min-width: 0; background: linear-gradient(var(--sky-top), var(--sky-bot)); }
-.view canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-
-/* ---------- panel */
-.panel { position: relative; z-index: 3; display: flex; flex-direction: column; min-height: 0; background: var(--paper);
-  border-right: 1px solid var(--rule); padding-left: max(0px, env(safe-area-inset-left, 0px)); }
-.panel-head { padding: 18px 20px 14px; border-bottom: 1px solid var(--rule); display: grid; gap: 6px; }
-.eyebrow { font: 600 12px/1 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
-h1 { margin: 0; font: 700 30px/1.02 var(--f-display); letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; }
-.byline { margin: 0; font-size: 13.5px; color: var(--ink-2); }
-.byline a { color: inherit; }
-.search { position: relative; margin-top: 6px; }
-.search input { width: 100%; padding: 8px 10px 8px 32px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper-2); }
-.search svg { position: absolute; left: 10px; top: 50%; translate: 0 -50%; width: 15px; height: 15px; stroke: var(--ink-2); fill: none; stroke-width: 2; }
-.panel-body { flex: 1; overflow-y: auto; padding: 6px 0 24px; overscroll-behavior: contain; }
-.sec-title { margin: 14px 20px 6px; font: 600 12px/1 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
-
-.settlement { border-bottom: 1px solid var(--rule); }
-.settlement > button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 10px; padding: 11px 20px; }
-.settlement > button:hover { background: var(--paper-2); }
-.settlement > button:focus-visible { outline: 2px solid var(--spruce); outline-offset: -2px; }
-.swatch { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--c); }
-.s-name { font: 600 19px/1.1 var(--f-display); letter-spacing: .02em; }
-.s-meta { font: 12px var(--f-mono); color: var(--ink-2); white-space: nowrap; }
-.s-detail { padding: 0 20px 14px 44px; display: grid; gap: 8px; font-size: 14px; }
-.s-detail p { margin: 0; max-width: 62ch; }
-.unplaced { font-style: italic; color: var(--ink-2); }
-.site-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 1px; }
-.site-list button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 4px 6px; border-radius: 4px; align-items: baseline; }
-.site-list button:hover, .site-list button[aria-current="true"] { background: var(--paper-2); }
-.site-list button:focus-visible { outline: 2px solid var(--spruce); }
-.num { font: 500 12.5px var(--f-mono); color: var(--c, var(--ink-2)); text-align: right; font-variant-numeric: tabular-nums; }
-.nm { min-width: 0; }
-.nm small { display: block; color: var(--ink-2); font-size: 12px; }
-
-.about { padding: 4px 20px 0; font-size: 13.5px; color: var(--ink-2); display: grid; gap: 8px; }
-.about p { margin: 0; max-width: 62ch; }
-.about a { color: var(--ink); }
-
-/* ---------- legend / layers */
-.layers { position: absolute; z-index: 2; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px));
-  width: 236px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; box-shadow: var(--shadow); font-size: 13.5px; }
-.layers summary { list-style: none; cursor: pointer; padding: 9px 12px; font: 600 14px/1 var(--f-display); letter-spacing: .12em; text-transform: uppercase; display: flex; justify-content: space-between; }
-.layers summary::-webkit-details-marker { display: none; }
-.layers summary::after { content: "–"; color: var(--ink-2); }
-.layers:not([open]) summary::after { content: "+"; }
-.layers .rows { padding: 2px 12px 12px; display: grid; gap: 9px; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.row label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-.row input[type="checkbox"] { accent-color: var(--spruce); width: 16px; height: 16px; margin: 0; }
-.row input[type="range"] { accent-color: var(--spruce); width: 104px; }
-.hint { font-size: 12px; color: var(--ink-2); }
-.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
-.seg button { border: 0; background: transparent; padding: 3px 9px; cursor: pointer; font-size: 12.5px; }
-.seg button[aria-pressed="true"] { background: var(--spruce); color: var(--spruce-ink); }
-.divider { height: 1px; background: var(--rule); }
-.btns { display: flex; gap: 6px; flex-wrap: wrap; }
-.btn { border: 1px solid var(--rule); background: var(--paper-2); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12.5px; }
-.btn:hover { border-color: var(--ink-2); }
-
-/* ---------- pins and labels over the canvas */
-.pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
-.pin { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; border: 0; padding: 0; background: none;
-  display: flex; align-items: center; gap: 5px; translate: -9px -9px; }
-.pin .dot { min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--c); color: #fff; border: 1.5px solid #fff;
-  font: 600 11px/15px var(--f-display); letter-spacing: .02em; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
-.pin .lbl { font: 600 13px/1 var(--f-display); color: #1d1b17; white-space: nowrap; letter-spacing: .02em; display: none;
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; }
-.pin.named .lbl, .pin:hover .lbl, .pin.sel .lbl { display: block; }
-.pin.sel .dot { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c); }
-.pin.dim { opacity: .28; }
-.pin:focus-visible { outline: none; }
-.pin:focus-visible .dot { box-shadow: 0 0 0 3px var(--spruce); }
-.mark { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; border: 0; background: none; padding: 0;
-  font: 600 12px/1 var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: #2a2620; white-space: nowrap;
-  text-shadow: 0 0 3px #f4f2ea, 0 0 3px #f4f2ea, 0 0 2px #f4f2ea; translate: -50% -50%; }
-.mark.settle { font-size: 15px; color: #6b3c0c; }
-.mark.road { font-style: italic; text-transform: none; letter-spacing: .03em; font-size: 13px; color: #6b2a1d; }
-
-/* ---------- site card */
-.card { position: absolute; z-index: 2; left: calc(12px + env(safe-area-inset-left, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  width: min(400px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto; background: var(--paper);
-  border: 1px solid var(--rule); border-top: 4px solid var(--c, var(--spruce)); border-radius: 8px; box-shadow: var(--shadow); }
-.card-in { padding: 14px 16px 16px; display: grid; gap: 10px; }
-.card-top { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
-.chip { display: inline-flex; gap: 6px; align-items: center; font: 600 12px/1 var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
-.card h2 { margin: 4px 0 0; font: 700 26px/1.05 var(--f-display); text-wrap: balance; }
-.close { border: 0; background: var(--paper-2); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 18px; line-height: 1; flex: none; }
-.kind { font: 500 12px var(--f-mono); color: var(--ink-2); }
-.card p { margin: 0; font-size: 14.5px; max-width: 60ch; }
-.crop { display: grid; gap: 4px; }
-.crop canvas { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; background: #fff; image-rendering: pixelated; }
-.crop figcaption, .coords { font: 12px var(--f-mono); color: var(--ink-2); }
-.coords a { color: inherit; }
-.toast { position: absolute; z-index: 4; left: 50%; top: 50%; translate: -50% -50%; background: var(--paper); border: 1px solid var(--rule);
-  border-radius: 8px; padding: 14px 18px; box-shadow: var(--shadow); font: 600 16px var(--f-display); letter-spacing: .08em; text-transform: uppercase; }
-.help { position: absolute; z-index: 1; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  font-size: 12px; color: var(--ink-2); pointer-events: none; }
-
-@media (max-width: 760px) {
-  .app { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
-  .view { grid-row: 1; }
-  .panel { grid-row: 2; max-height: 42vh; border-right: 0; border-top: 1px solid var(--rule);
-    padding-left: max(0px, env(safe-area-inset-left, 0px)); padding-right: max(0px, env(safe-area-inset-right, 0px)); }
-  .panel-head { padding: 10px 16px; } h1 { font-size: 22px; } .byline { display: none; }
-  .settlement > button { padding: 10px 16px; } .s-detail { padding: 0 16px 12px 40px; } .sec-title { margin-inline: 16px; }
-  .about { padding-inline: 16px; }
-  .layers { width: 200px; } .layers:not([open]) { width: auto; }
-  .help { display: none; }
-  .card { max-height: 58%; }
-}
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-</style>
+<link rel="stylesheet" href="app.css">
 
 <div class="app">
-  <aside class="panel" aria-label="Settlements">
+  <aside class="panel" aria-label="St. George History">
     <header class="panel-head">
-      <div class="eyebrow">Charlotte County, N.B. · 1781–1984</div>
-      <h1>Abandoned Settlements</h1>
-      <p class="byline">From Llewellyn Spinney &amp; Anita (Spinney) Grearson, <a id="srcLink" href="https://sites.rootsweb.com/~nbpstgeo/stge5g.htm" target="_blank" rel="noopener">Saint Croix Courier, April 11, 1984</a>. Their four maps, fitted to real ground.</p>
+      <div class="eyebrow">St. George, Charlotte County, N.B.</div>
+      <h1>St. George History</h1>
+      <p class="byline">Old maps and records laid over the real ground. Pick a dataset, turn maps on and off, or step through the years.</p>
       <div class="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input id="q" type="search" placeholder="Find a family or place (try Spinney, Hatt, mill)" aria-label="Find a family or place">
+        <input id="q" type="search" placeholder="Find a name or place (try Spinney, Milne, quarry)" aria-label="Find a name or place">
+      </div>
+      <div class="tabs" role="tablist" aria-label="Panel">
+        <button role="tab" id="tabData" aria-selected="true" aria-controls="paneData">Datasets</button>
+        <button role="tab" id="tabMaps" aria-selected="false" aria-controls="paneMaps">Maps <span class="count" id="mapCount"></span></button>
+        <button class="tl-toggle" id="tlToggle" aria-pressed="false" title="Show places and events year by year">Timeline</button>
       </div>
     </header>
-    <div class="panel-body" id="list">
-      <div class="sec-title">Loading the maps…</div>
-    </div>
+    <div class="panel-body" id="paneData" role="tabpanel" aria-labelledby="tabData"><div class="sec-title">Loading…</div></div>
+    <div class="panel-body" id="paneMaps" role="tabpanel" aria-labelledby="tabMaps" hidden></div>
   </aside>
 
   <main class="view" id="view">
-    <canvas id="c" aria-label="3D map of the settlements"></canvas>
+    <canvas id="c" aria-label="3D map of the St. George area"></canvas>
     <div class="pins" id="pins"></div>
+    <div class="swipe" id="swipe" hidden><div class="swipe-line"></div><button class="swipe-grip" id="swipeGrip" aria-label="Drag to compare maps">⇔</button></div>
 
     <details class="layers" id="layers">
-      <summary>Layers</summary>
+      <summary>Ground</summary>
       <div class="rows">
         <div class="row"><label><input type="checkbox" id="lySat"> Satellite (today)</label><span class="hint" id="satStatus"></span></div>
-        <div class="divider"></div>
-        <div class="row"><label><input type="checkbox" id="lyTopo" checked> Article maps 2–4</label></div>
-        <div class="row"><label><input type="checkbox" id="lyKey"> Key map (old county map)</label></div>
-        <div class="row"><span>Map strength</span><input type="range" id="opacity" min="0" max="1" step="0.05" value="0.85" aria-label="Map strength"></div>
-        <div class="row"><span>Map style</span>
-          <span class="seg" role="group" aria-label="Map style"><button id="stPaper" aria-pressed="false">Paper</button><button id="stInk" aria-pressed="true">Ink</button></span></div>
-        <div class="divider"></div>
         <div class="row"><label><input type="checkbox" id="lyRoads"> Today's roads</label></div>
         <div class="row"><label><input type="checkbox" id="lyNames"> Show all names</label></div>
         <div class="row"><label><input type="checkbox" id="lyFrames" checked> Map outlines</label></div>
         <div class="row"><span>Hills ×<b id="exagV">2</b></span><input type="range" id="exag" min="1" max="5" step="0.5" value="2" aria-label="Hill height exaggeration"></div>
         <div class="divider"></div>
-        <div class="btns"><button class="btn" id="vOver">Whole area</button><button class="btn" id="vTop">Straight down</button></div>
+        <div class="btns"><button class="btn" id="vHome">St. George</button><button class="btn" id="vOver">Whole area</button><button class="btn" id="vTop">Straight down</button></div>
       </div>
     </details>
+
+    <section class="timeline" id="timeline" hidden aria-label="Timeline">
+      <div class="tl-top">
+        <button class="tl-play" id="tlPlay" aria-label="Play">▶</button>
+        <div class="tl-years"><b id="tlFrom">1870</b>–<b id="tlTo">1879</b></div>
+        <label class="tl-win">Window <select id="tlWin"><option value="5">5 years</option><option value="10" selected>10 years</option><option value="25">25 years</option><option value="50">50 years</option><option value="100">100 years</option></select></label>
+        <label class="tl-undated"><input type="checkbox" id="tlUndated"> Undated places</label>
+        <button class="close" id="tlClose" aria-label="Close timeline">×</button>
+      </div>
+      <div class="tl-track">
+        <div class="tl-ticks" id="tlTicks"></div>
+        <div class="tl-window" id="tlWindow"></div>
+        <input type="range" id="tlStart" min="1760" max="2020" step="1" value="1870" aria-label="Start of the years shown">
+      </div>
+      <div class="tl-scale" id="tlScale"></div>
+      <div class="tl-events" id="tlEvents"></div>
+    </section>
 
     <article class="card" id="card" hidden aria-live="polite"></article>
     <div class="help"><span id="satAttrib" hidden>Imagery © Esri, Maxar, Earthstar Geographics · </span>Drag to move · right-drag or two fingers to tilt and turn · scroll to zoom</div>
@@ -206,13 +74,14 @@ h1 { margin: 0; font: 700 30px/1.02 var(--f-display); letter-spacing: .01em; tex
 // Say why the map is stuck instead of leaving "Loading terrain…" up forever.
 (function () {
   const toast = document.getElementById("toast");
-  const fail = (msg) => { if (!document.body.contains(toast)) return; toast.style.cssText += ";max-width:420px;text-transform:none;letter-spacing:0;font:15px/1.45 var(--f-body)"; toast.textContent = msg; };
+  const fail = (msg) => { if (!document.body.contains(toast)) return; toast.classList.add("err"); toast.textContent = msg; };
   if (location.protocol === "file:") {
-    fail("This page can't load its map data when opened straight from the folder. Double-click start-map.bat in the abandoned-settlements folder instead; it opens the map at http://localhost:5661.");
+    fail("This page can't load its map data when opened straight from the folder. Double-click start-map.bat instead; it opens the map at http://localhost:5661.");
     return;
   }
   addEventListener("unhandledrejection", (e) => fail("The map couldn't load: " + (e.reason && e.reason.message || e.reason) + ". Reload the page to try again."));
-  setTimeout(() => fail("Still loading after 20 seconds. The 3D library comes from cdn.jsdelivr.net; if this network blocks that site, the map can't start. Check the connection and reload."), 20000);
+  addEventListener("error", (e) => fail("The map hit an error: " + e.message));
+  setTimeout(() => fail("Still loading after 25 seconds. The 3D library comes from cdn.jsdelivr.net; if this network blocks that site, the map can't start. Check the connection and reload."), 25000);
 })();
 </script>
 <script type="importmap">
@@ -221,480 +90,4 @@ h1 { margin: 0; font: 700 30px/1.02 var(--f-display); letter-spacing: .01em; tex
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module">
-import * as THREE from "three";
-import { MapControls } from "three/addons/controls/MapControls.js";
-
-const $ = (id) => document.getElementById(id);
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const KIND = { homestead: "Homestead", school: "School", wharf: "Wharf", cemetery: "Cemetery", mill: "Sawmill", boarding: "Boarding house",
-  landmark: "Landmark", industry: "Blacksmith shop", blockhouse: "Army blockhouse", cellar: "Cellar hole" };
-
-const S = await (await fetch("data/scene.json")).json();
-const [E0, N0, E1, N1] = S.bounds, [GW, GH] = S.grid;
-const Ec = (E0 + E1) / 2, Nc = (N0 + N1) / 2;
-const H = new Int16Array(await (await fetch("data/terrain.bin")).arrayBuffer());
-const elevAt = (E, N) => {   // bilinear from the baked grid
-  const fx = (E - E0) / (E1 - E0) * (GW - 1), fy = (N1 - N) / (N1 - N0) * (GH - 1);
-  const x = Math.max(0, Math.min(GW - 2, Math.floor(fx))), y = Math.max(0, Math.min(GH - 2, Math.floor(fy)));
-  const tx = fx - x, ty = fy - y, g = (i, j) => H[j * GW + i] / 10;
-  return (g(x, y) * (1 - tx) + g(x + 1, y) * tx) * (1 - ty) + (g(x, y + 1) * (1 - tx) + g(x + 1, y + 1) * tx) * ty;
-};
-
-// ---------- three
-const canvas = $("c"), view = $("view");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setClearColor(0x000000, 0);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // 1.5x looks the same on terrain and draws ~44% fewer pixels than 2x
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(45, 1, 50, 400000);
-const controls = new MapControls(camera, canvas);
-controls.enableDamping = !reduced; controls.dampingFactor = 0.12;
-controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 400; controls.maxDistance = 90000;
-controls.screenSpacePanning = false;
-let exag = 2;
-const world = new THREE.Group(); scene.add(world);
-
-const loader = new THREE.TextureLoader();
-const loadTex = (u) => new Promise((ok, no) => loader.load(u, (t) => {
-  t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; ok(t); }, undefined, no));
-const [baseTex, ...mapTex] = await Promise.all(["data/base.jpg", ...[1, 2, 3, 4].map((n) => "data/" + S.maps[n].file)].map(loadTex));
-mapTex.forEach((t) => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; });
-
-// affine (scene metres -> map px) re-expressed about the scene centre so float32 keeps precision
-const aff = [1, 2, 3, 4].map((n) => {
-  const m = S.maps[n], [[a, b, c], [d, e, f]] = m.affine;
-  return new THREE.Matrix3().set(a / m.w, b / m.w, (a * Ec + b * Nc + c) / m.w, d / m.h, e / m.h, (d * Ec + e * Nc + f) / m.h, 0, 0, 1);
-});
-const uni = {
-  uBase: { value: baseTex }, uM1: { value: mapTex[0] }, uM2: { value: mapTex[1] }, uM3: { value: mapTex[2] }, uM4: { value: mapTex[3] },
-  uA1: { value: aff[0] }, uA2: { value: aff[1] }, uA3: { value: aff[2] }, uA4: { value: aff[3] },
-  uOn: { value: new THREE.Vector4(0, 1, 1, 1) }, uOpacity: { value: 0.85 }, uInk: { value: 1 }, uFrames: { value: 1 },
-  uExt: { value: new THREE.Vector4(E0 - Ec, N0 - Nc, E1 - E0, N1 - N0) }, uExag: { value: exag },
-  // satellite: quadratic scene(km from centre) -> z16 mercator px from centre, then two tile mosaics
-  uSatOn: { value: 0 }, uSatLo: { value: null }, uSatHi: { value: null },
-  uCx0: { value: new THREE.Vector3(...S.sat.cx.slice(0, 3)) }, uCx1: { value: new THREE.Vector3(...S.sat.cx.slice(3)) },
-  uCy0: { value: new THREE.Vector3(...S.sat.cy.slice(0, 3)) }, uCy1: { value: new THREE.Vector3(...S.sat.cy.slice(3)) },
-  uLoRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uHiRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uHiOn: { value: 0 }, uHiMask: { value: null },
-  uInkCol: { value: new THREE.Vector3(0.16, 0.12, 0.09) },
-};
-const mat = new THREE.ShaderMaterial({
-  uniforms: uni,
-  vertexShader: /* glsl */`
-    uniform float uExag; varying vec2 vEN; varying float vH; varying vec3 vN;
-    void main() { vec4 w = modelMatrix * vec4(position, 1.0); vEN = vec2(w.x, -w.z); vH = position.z;
-      vN = normalize(vec3(normal.x, normal.y / uExag, normal.z));   // world normal under the y-only scale
-      gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragmentShader: /* glsl */`
-    uniform sampler2D uBase, uM1, uM2, uM3, uM4, uSatLo, uSatHi, uHiMask; uniform mat3 uA1, uA2, uA3, uA4;
-    uniform vec4 uOn, uExt, uLoRect, uHiRect; uniform float uOpacity, uInk, uFrames, uSatOn, uHiOn;
-    uniform vec3 uCx0, uCx1, uCy0, uCy1, uInkCol; varying vec2 vEN; varying vec3 vN;
-    #define INK uInkCol
-    const vec3 PAPER = vec3(0.96, 0.95, 0.91);
-    vec3 toLinear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
-    vec3 satellite(vec3 base) {
-      vec2 d = vEN / 1000.0; vec3 t0 = vec3(1.0, d.x, d.y), t1 = vec3(d.x * d.x, d.x * d.y, d.y * d.y);
-      vec2 p = vec2(dot(uCx0, t0) + dot(uCx1, t1), dot(uCy0, t0) + dot(uCy1, t1));   // z16 px from centre
-      vec2 lo = (p - uLoRect.xy) / uLoRect.zw;
-      vec4 s = texture2D(uSatLo, clamp(lo, 0.0, 1.0));
-      vec3 col = mix(base, toLinear(s.rgb), s.a);
-      if (uHiOn > 0.5) {
-        vec2 hi = (p - uHiRect.xy) / uHiRect.zw;
-        vec2 m = min(hi, 1.0 - hi);
-        if (min(m.x, m.y) > 0.0) { vec4 h = texture2D(uSatHi, hi); float ready = texture2D(uHiMask, hi).r; col = mix(col, toLinear(h.rgb), h.a * ready * smoothstep(0.0, 0.06, min(m.x, m.y))); }
-      }
-      float sun = max(dot(normalize(vN), normalize(vec3(-0.55, 1.0, -0.45))), 0.0);
-      return col * (0.62 + 0.48 * sun);
-    }
-    vec3 layer(vec3 col, sampler2D t, mat3 A, float on, float frame) {
-      if (on < 0.5) return col;
-      vec2 uv = (A * vec3(vEN, 1.0)).xy;
-      vec2 fw = fwidth(uv) * 1.5;
-      if (any(lessThan(uv, -fw)) || any(greaterThan(uv, 1.0 + fw))) return col;
-      float lum = texture2D(t, clamp(uv, 0.0, 1.0)).r;
-      float inside = step(0.0, uv.x) * step(0.0, uv.y) * step(uv.x, 1.0) * step(uv.y, 1.0);
-      vec3 paper = mix(INK, PAPER, lum);
-      vec3 inked = mix(col, INK, (1.0 - lum) * 0.92);
-      col = mix(col, mix(inked, paper, 1.0 - uInk), uOpacity * inside);
-      vec2 e = min(uv, 1.0 - uv) / fw;               // edge distance in ~pixels
-      float edge = 1.0 - smoothstep(0.0, 2.0, min(e.x, e.y));
-      return mix(col, vec3(0.75, 0.16, 0.10), edge * frame * uFrames);
-    }
-    void main() {
-      vec2 buv = vec2((vEN.x - uExt.x) / uExt.z, 1.0 - (vEN.y - uExt.y) / uExt.w);
-      vec3 col = texture2D(uBase, buv).rgb;
-      if (uSatOn > 0.5) col = satellite(col);
-      col = layer(col, uM1, uA1, uOn.x, 0.0);
-      col = layer(col, uM2, uA2, uOn.y, 1.0);
-      col = layer(col, uM3, uA3, uOn.z, 1.0);
-      col = layer(col, uM4, uA4, uOn.w, 1.0);
-      gl_FragColor = vec4(col, 1.0);
-      #include <colorspace_fragment>
-    }`,
-});
-mat.extensions = { derivatives: true };
-const geo = new THREE.PlaneGeometry(E1 - E0, N1 - N0, GW - 1, GH - 1);
-{ const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, H[i] / 10); }
-geo.computeVertexNormals();
-geo.rotateX(-Math.PI / 2);
-const terrain = new THREE.Mesh(geo, mat); world.add(terrain);
-world.scale.y = exag;
-
-// skirts so the slab reads as a model, not a sheet
-{
-  const pos = [], idx = []; const W = E1 - E0, D = N1 - N0, floor = -80;
-  const edge = (pts) => { const b = pos.length / 3; pts.forEach(([x, z, h]) => { pos.push(x, h, z, x, floor, z); });
-    for (let i = 0; i < pts.length - 1; i++) { const a = b + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } };
-  const row = (j) => Array.from({ length: GW }, (_, i) => [-W / 2 + i * W / (GW - 1), -D / 2 + j * D / (GH - 1), H[j * GW + i] / 10]);
-  const col = (i) => Array.from({ length: GH }, (_, j) => [-W / 2 + i * W / (GW - 1), -D / 2 + j * D / (GH - 1), H[j * GW + i] / 10]);
-  [row(0), row(GH - 1).reverse(), col(0).reverse(), col(GW - 1)].forEach(edge);
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-  world.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x6b6253, side: THREE.DoubleSide })));
-}
-
-// today's roads
-const roads = new THREE.Group(); roads.visible = false; world.add(roads);
-{
-  const cols = { 1: 0xb03a2e, 2: 0xd35400, 3: 0x8e7f6a };
-  const buckets = {};
-  for (const r of S.roads) {
-    const b = (buckets[r.c] ||= []); const p = r.p;
-    for (let i = 0; i + 5 < p.length; i += 3) b.push(p[i] + E0 - Ec, p[i + 2] + 6, -(p[i + 1] + N0 - Nc), p[i + 3] + E0 - Ec, p[i + 5] + 6, -(p[i + 4] + N0 - Nc));
-  }
-  for (const [c, arr] of Object.entries(buckets)) {
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(arr, 3));
-    roads.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: cols[c], transparent: true, opacity: c == 3 ? 0.6 : 0.9 })));
-  }
-}
-
-// ---------- pins
-const pinsEl = $("pins"), sets = S.settlements;
-const pinFor = [];
-const toWorld = (E, N, z) => new THREE.Vector3(E - Ec, z * exag + 15, -(N - Nc));
-S.sites.forEach((s, i) => {
-  s.id = s.set + ":" + s.label; s.color = sets[s.set].color;
-  const b = document.createElement("button"); b.className = "pin"; b.style.setProperty("--c", s.color);
-  b.setAttribute("aria-label", `${sets[s.set].name} ${s.label}: ${s.name}`);
-  b.innerHTML = `<span class="dot">${s.label}</span><span class="lbl"></span>`; b.querySelector(".lbl").textContent = s.name;
-  b.addEventListener("click", (ev) => { ev.stopPropagation(); select(s, true); });
-  pinsEl.append(b); pinFor.push({ el: b, s, kind: "site" });
-});
-S.landmarks.forEach((l) => {
-  const b = document.createElement("button");
-  b.className = "mark" + (l.kind === "road" ? " road" : "") + (l.kind === "settlement" ? " settle" : "");
-  b.textContent = l.name; b.title = l.note || l.name;
-  b.addEventListener("click", (ev) => { ev.stopPropagation(); selectLandmark(l); });
-  pinsEl.append(b); pinFor.push({ el: b, s: l, kind: "mark" });
-});
-// settlement name labels at the centre of their sites
-for (const [k, st] of Object.entries(sets)) {
-  const ss = S.sites.filter((s) => s.set === k); if (!ss.length) continue;
-  const E = ss.reduce((a, s) => a + s.E, 0) / ss.length, N = ss.reduce((a, s) => a + s.N, 0) / ss.length;
-  const b = document.createElement("button"); b.className = "mark settle"; b.textContent = st.name;
-  b.addEventListener("click", (ev) => { ev.stopPropagation(); openSettlement(k, true); });
-  pinsEl.append(b); pinFor.push({ el: b, s: { E, N, z: elevAt(E, N) + 250 }, kind: "settle", key: k });
-}
-
-let showAll = false, selected = null, filter = null;
-const v3 = new THREE.Vector3();
-function placePins() {
-  const w = viewW, h = viewH;
-  const dist = camera.position.distanceTo(controls.target);
-  for (const p of pinFor) {
-    const s = p.s; v3.set(s.E - Ec, (s.z ?? elevAt(s.E, s.N)) * exag + 12, -(s.N - Nc));
-    const d = v3.distanceTo(camera.position);
-    v3.project(camera);
-    let vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
-    if (p.kind === "mark" && dist > 30000) vis = false;
-    if (p.kind === "settle" && dist < 2500) vis = false;
-    if (p.kind === "site" && dist > 60000) vis = false;
-    if (vis !== p.vis) { p.el.hidden = !vis; p.vis = vis; }
-    if (!vis) continue;
-    const tf = `translate(${((v3.x + 1) / 2 * w).toFixed(1)}px,${((1 - v3.y) / 2 * h).toFixed(1)}px)`;
-    if (tf !== p.tf) { p.el.style.transform = tf; p.tf = tf; }
-    const zi = 10000 - Math.round(d / 50);
-    if (zi !== p.zi) { p.el.style.zIndex = zi; p.zi = zi; }
-    if (p.kind === "site") {
-      const named = showAll || d < 3500, dim = !!filter && !filter.has(s.id);
-      if (named !== p.named) { p.el.classList.toggle("named", named); p.named = named; }
-      if (dim !== p.dim) { p.el.classList.toggle("dim", dim); p.dim = dim; }
-    }
-  }
-}
-
-// ---------- camera moves
-function frameBox(minE, minN, maxE, maxN, tilt = 0.9, az = 0) {
-  const cE = (minE + maxE) / 2, cN = (minN + maxN) / 2;
-  const span = Math.max(maxE - minE, (maxN - minN) * 0.9, 900);
-  const dist = span * 1.25 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / 2;
-  const tgt = new THREE.Vector3(cE - Ec, elevAt(cE, cN) * exag, -(cN - Nc));
-  const pol = tilt, off = new THREE.Vector3(Math.sin(az) * Math.sin(pol), Math.cos(pol), Math.cos(az) * Math.sin(pol)).multiplyScalar(dist);
-  fly(tgt, tgt.clone().add(off));
-}
-let anim = null;
-function fly(tgt, pos) {
-  if (reduced) { controls.target.copy(tgt); camera.position.copy(pos); controls.update(); return; }
-  const t0 = performance.now(), a = controls.target.clone(), b = camera.position.clone();
-  anim = (now) => { let k = Math.min(1, (now - t0) / 900); k = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    controls.target.lerpVectors(a, tgt, k); camera.position.lerpVectors(b, pos, k); if (k >= 1) anim = null; };
-}
-const overview = () => frameBox(E0 + 2500, N0 + 2000, E1 - 2500, N1 - 2000, 0.95, 0.12);
-
-// ---------- panel
-const list = $("list");
-function renderList() {
-  const order = ["letang", "spear", "bonny", "redrock", "lee", "riverroad", "pisk"];
-  list.innerHTML = `<div class="sec-title">Seven settlements · south to north</div>`;
-  for (const k of order) {
-    const st = sets[k], ss = S.sites.filter((s) => s.set === k);
-    const d = document.createElement("section"); d.className = "settlement"; d.id = "set-" + k; d.style.setProperty("--c", st.color);
-    const mapTxt = st.map ? `Map ${st.map}` : "no map";
-    d.innerHTML = `<button aria-expanded="false"><span class="swatch"></span><span class="s-name"></span><span class="s-meta">${mapTxt}${ss.length ? " · " + ss.length : ""}</span></button><div class="s-detail" hidden></div>`;
-    d.querySelector(".s-name").textContent = st.name;
-    const det = d.querySelector(".s-detail");
-    st.summary.forEach((t) => { const p = document.createElement("p"); p.textContent = t; det.append(p); });
-    if (st.unplaced) { const p = document.createElement("p"); p.className = "unplaced"; p.textContent = st.unplaced; det.append(p); }
-    if (ss.length) {
-      const ul = document.createElement("ul"); ul.className = "site-list";
-      for (const s of ss) {
-        const li = document.createElement("li"), b = document.createElement("button");
-        b.dataset.id = s.id; b.style.setProperty("--c", s.color);
-        b.innerHTML = `<span class="num"></span><span class="nm"></span>`;
-        b.querySelector(".num").textContent = s.label;
-        const nm = b.querySelector(".nm"); nm.textContent = s.name;
-        const sm = document.createElement("small"); sm.textContent = (KIND[s.kind] || s.kind) + (st.map === "3, 4" ? ` · Map ${s.map}` : ""); nm.append(sm);
-        b.addEventListener("click", () => select(s, true)); li.append(b); ul.append(li);
-      }
-      det.append(ul);
-    }
-    d.querySelector("button").addEventListener("click", () => openSettlement(k, det.hidden));
-    list.append(d);
-  }
-  const about = document.createElement("div");
-  about.innerHTML = `<div class="sec-title">About this map</div><div class="about"></div>`;
-  const ab = about.querySelector(".about");
-  const paras = [...S.source.notes,
-    "How the maps were joined: Maps 3 and 4 still show the 1 km grid of the 1:50,000 topographic sheet, so each was pinned to the ground from its printed grid numbers (about ±30 m). Map 2 shows no grid numbers, so it was fitted to today's lakes and roads (about ±50 m). The key map is a 19th-century county map, fitted only from the three boxes drawn on it, so it can be off by a kilometre or more.",
-    "Site positions were read from the printed dots and numbers, so expect them to be within about 100 m. The gap between Maps 2 and 3 is real: the article had no map for Central Bonny River.",
-    ...S.data_credits, "Satellite layer: Esri World Imagery (Esri, Maxar, Earthstar Geographics and the GIS user community), loaded live while you use it. It shows the land today, not in 1984."];
-  paras.forEach((t) => { const p = document.createElement("p"); p.textContent = t; ab.append(p); });
-  const p = document.createElement("p"); p.innerHTML = `Article transcribed by ${S.source.transcriber}: <a href="${S.source.url}" target="_blank" rel="noopener">read it on RootsWeb</a>.`; ab.append(p);
-  list.append(about);
-}
-function openSettlement(k, open, move = true) {
-  for (const sec of list.querySelectorAll(".settlement")) {
-    const me = sec.id === "set-" + k, det = sec.querySelector(".s-detail");
-    det.hidden = !(me && open); sec.querySelector("button").setAttribute("aria-expanded", String(me && open));
-  }
-  if (!open || !move) return;
-  const ss = S.sites.filter((s) => s.set === k);
-  if (ss.length) {
-    const E = ss.map((s) => s.E), N = ss.map((s) => s.N);
-    frameBox(Math.min(...E) - 400, Math.min(...N) - 400, Math.max(...E) + 400, Math.max(...N) + 400, 0.85, 0.15);
-  } else { const l = S.landmarks.find((l) => l.name === sets[k].name); if (l) frameBox(l.E - 2500, l.N - 2500, l.E + 2500, l.N + 2500, 0.85, 0.15); }
-  document.getElementById("set-" + k).scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
-}
-
-// ---------- card
-const card = $("card");
-const mapImgs = {};
-for (const n of [2, 3, 4]) { const im = new Image(); im.src = "data/" + S.maps[n].file; mapImgs[n] = im; }
-function select(s, flyTo) {
-  selected = s;
-  pinFor.forEach((p) => p.el.classList.toggle("sel", p.s === s));
-  list.querySelectorAll(".site-list button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.id === s.id)));
-  const st = sets[s.set];
-  card.style.setProperty("--c", s.color);
-  card.innerHTML = `<div class="card-in">
-    <div class="card-top"><div><div class="chip"><span class="swatch" style="--c:${s.color}"></span><span class="sn"></span></div><h2></h2></div>
-      <button class="close" aria-label="Close">×</button></div>
-    <div class="kind"></div><p class="note"></p>
-    <figure class="crop" style="margin:0"><canvas width="360" height="200"></canvas><figcaption></figcaption></figure>
-    <div class="coords"></div></div>`;
-  card.querySelector(".sn").textContent = st.name;
-  card.querySelector("h2").textContent = s.name;
-  card.querySelector(".kind").textContent = `${KIND[s.kind] || s.kind} · No. ${s.label} on Map ${s.map}`;
-  const note = card.querySelector(".note"); note.textContent = s.note; note.hidden = !s.note;
-  card.querySelector("figcaption").textContent = `Map ${s.map} as printed in 1984, around No. ${s.label}`;
-  card.querySelector(".coords").innerHTML = `${s.lat.toFixed(5)}° N, ${Math.abs(s.lon).toFixed(5)}° W · ${Math.round(s.z)} m above sea · <a href="https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lon}#map=16/${s.lat}/${s.lon}" target="_blank" rel="noopener">today on OpenStreetMap</a>`;
-  card.querySelector(".close").addEventListener("click", closeCard);
-  const cv = card.querySelector("canvas"), g = cv.getContext("2d"), im = mapImgs[s.map];
-  const draw = () => { g.imageSmoothingEnabled = false; g.fillStyle = "#fff"; g.fillRect(0, 0, 360, 200);
-    const sc = 2; g.drawImage(im, s.px[0] - 90, s.px[1] - 50, 180, 100, 0, 0, 360, 200);
-    g.strokeStyle = s.color; g.lineWidth = 3; g.beginPath(); g.arc(180, 100, 16, 0, Math.PI * 2); g.stroke(); };
-  im.complete ? draw() : im.addEventListener("load", draw, { once: true });
-  card.hidden = false;
-  openSettlement(s.set, true, false);
-  list.querySelector(`.site-list button[data-id="${CSS.escape(s.id)}"]`)?.scrollIntoView({ block: "nearest" });
-  if (flyTo) {
-    const tgt = new THREE.Vector3(s.E - Ec, s.z * exag, -(s.N - Nc));
-    const dir = camera.position.clone().sub(controls.target); const want = Math.min(Math.max(dir.length(), 1800), 3200);
-    dir.setLength(want); if (dir.y < want * 0.45) { dir.y = want * 0.6; dir.setLength(want); }
-    fly(tgt, tgt.clone().add(dir));
-  }
-}
-function selectLandmark(l) {
-  selected = null; pinFor.forEach((p) => p.el.classList.remove("sel"));
-  card.style.setProperty("--c", "var(--spruce)");
-  card.innerHTML = `<div class="card-in"><div class="card-top"><div><div class="chip"></div><h2></h2></div><button class="close" aria-label="Close">×</button></div><p class="note"></p></div>`;
-  card.querySelector(".chip").textContent = { road: "Road", nature: "Place", landmark: "Landmark", place: "Place", settlement: "Settlement" }[l.kind] || "Place";
-  card.querySelector("h2").textContent = l.name;
-  const note = card.querySelector(".note"); note.textContent = l.note; note.hidden = !l.note;
-  card.querySelector(".close").addEventListener("click", closeCard);
-  card.hidden = false;
-  if (l.kind === "settlement") { const k = Object.keys(sets).find((k) => sets[k].name === l.name); if (k) openSettlement(k, true, false); }
-  frameBox(l.E - 1500, l.N - 1500, l.E + 1500, l.N + 1500, 0.85, 0.15);
-}
-function closeCard() { card.hidden = true; selected = null; pinFor.forEach((p) => p.el.classList.remove("sel"));
-  list.querySelectorAll(".site-list button").forEach((b) => b.setAttribute("aria-current", "false")); }
-
-// ---------- search
-$("q").addEventListener("input", (e) => {
-  const q = e.target.value.trim().toLowerCase();
-  if (!q) { filter = null; list.querySelectorAll(".site-list li").forEach((li) => (li.hidden = false)); placePins(); return; }
-  const hit = S.sites.filter((s) => (s.name + " " + s.note + " " + sets[s.set].name + " " + (KIND[s.kind] || "")).toLowerCase().includes(q));
-  filter = new Set(hit.map((s) => s.id));
-  for (const sec of list.querySelectorAll(".settlement")) {
-    const k = sec.id.slice(4), lis = sec.querySelectorAll(".site-list li"); let any = false;
-    lis.forEach((li) => { const on = filter.has(li.querySelector("button").dataset.id); li.hidden = !on; any ||= on; });
-    sec.querySelector(".s-detail").hidden = !any; sec.querySelector("button").setAttribute("aria-expanded", String(any));
-  }
-  placePins();
-});
-
-// ---------- layers
-const on = uni.uOn.value;
-$("lyTopo").addEventListener("change", (e) => { on.y = on.z = on.w = e.target.checked ? 1 : 0; });
-$("lyKey").addEventListener("change", (e) => { on.x = e.target.checked ? 1 : 0; });
-$("opacity").addEventListener("input", (e) => { uni.uOpacity.value = +e.target.value; });
-const style = (ink) => { uni.uInk.value = ink ? 1 : 0; $("stInk").setAttribute("aria-pressed", String(ink)); $("stPaper").setAttribute("aria-pressed", String(!ink)); };
-$("stInk").addEventListener("click", () => style(true)); $("stPaper").addEventListener("click", () => style(false));
-$("lyRoads").addEventListener("change", (e) => { roads.visible = e.target.checked; });
-$("lyNames").addEventListener("change", (e) => { showAll = e.target.checked; placePins(); });
-$("lyFrames").addEventListener("change", (e) => { uni.uFrames.value = e.target.checked ? 1 : 0; });
-$("exag").addEventListener("input", (e) => {
-  const nx = +e.target.value, k = nx / exag; exag = nx; $("exagV").textContent = nx;
-  world.scale.y = exag; uni.uExag.value = exag; const dy = controls.target.y * (k - 1); controls.target.y += dy; camera.position.y += dy;
-});
-
-// ---------- satellite (Esri World Imagery, loaded live; tiles are Web Mercator)
-// Each tile is copied straight into a GPU texture (texSubImage2D), so a new tile costs 256x256 pixels,
-// not a re-upload of the whole mosaic. Mipmaps are rebuilt once per batch.
-const SAT_URL = (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
-const HI = 12;   // sharp patch: HI x HI tiles at z16 (about 5 km)
-const sat = { started: false, lo: null, hi: null, mask: null, hiGen: 0, queue: [], lastFlush: 0, ok: 0, bad: 0, pending: 0 };
-const M0 = S.sat.m0;
-const poly = (E, N) => { const dx = (E - Ec) / 1000, dy = (N - Nc) / 1000, t = [1, dx, dy, dx * dx, dx * dy, dy * dy];
-  return [t.reduce((a, v, i) => a + v * S.sat.cx[i], 0), t.reduce((a, v, i) => a + v * S.sat.cy[i], 0)]; };   // z16 px from centre
-function gpuTex(w, h, mip) {
-  const t = new THREE.DataTexture(new Uint8Array(w * h * 4), w, h, THREE.RGBAFormat);
-  // stored as plain RGBA8 (sRGB decoded in the shader): copying into an sRGB-format texture took ~12 ms
-  // per tile on Windows/ANGLE against ~0.3 ms for plain RGBA8
-  t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.unpackAlignment = 4;
-  t.generateMipmaps = mip; t.magFilter = mip ? THREE.LinearFilter : THREE.NearestFilter;
-  t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.NearestFilter;
-  if (mip) t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  t.needsUpdate = true; return t;
-}
-function satStatus() {
-  const s = $("satStatus");
-  if (!uni.uSatOn.value) { s.textContent = ""; return; }
-  s.textContent = sat.bad && !sat.ok ? "couldn't load" : sat.pending ? "loading…" : "";
-}
-function loadTiles(tex, z, x0, y0, cols, rows, gen) {
-  // fetch + createImageBitmap decodes each JPEG off the main thread, so uploads don't stall a frame
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    sat.pending++;
-    fetch(SAT_URL(z, x0 + i, y0 + j), { mode: "cors" })
-      .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-      .then((b) => createImageBitmap(b, { premultiplyAlpha: "none", colorSpaceConversion: "none" }))
-      .then((img) => { sat.ok++; if (gen === undefined || gen === sat.hiGen) sat.queue.push({ tex, img, i, j, gen }); else img.close(); })
-      .catch(() => { sat.bad++; })
-      .finally(() => { sat.pending--; satStatus(); });
-  }
-  satStatus();
-}
-const v2 = new THREE.Vector2();
-function flushTiles() {   // copy arrived tiles into their textures; rebuild mipmaps once per texture
-  const live = sat.queue.filter((t) => t.gen === undefined || t.gen === sat.hiGen);
-  sat.queue.filter((t) => !live.includes(t)).forEach((t) => t.img.close());
-  const q = live.slice(0, 24); sat.queue = live.slice(24);   // at most 24 tiles per frame
-  if (!q.length) return false;
-  const last = new Map(); q.forEach((t, k) => last.set(t.tex, k));
-  let maskChanged = false;
-  q.forEach((t, k) => {
-    t.tex.generateMipmaps = last.get(t.tex) === k;
-    renderer.copyTextureToTexture(v2.set(t.i * 256, t.j * 256), { image: t.img }, t.tex);
-    t.tex.generateMipmaps = true; t.img.close();
-    if (t.tex === sat.hi) { sat.mask.image.data[(t.j * HI + t.i) * 4] = 255; maskChanged = true; }
-  });
-  if (maskChanged) sat.mask.needsUpdate = true;
-  return true;
-}
-function startSatellite() {
-  sat.started = true;
-  // whole area at z13: tile range from the scene corners
-  const pts = [[E0, N0], [E1, N0], [E0, N1], [E1, N1], [Ec, N0], [Ec, N1]].map(([E, N]) => poly(E, N));
-  const f = 8 * 256;   // z16 px per z13 tile
-  const x0 = Math.floor((M0[0] + Math.min(...pts.map((p) => p[0]))) / f), x1 = Math.floor((M0[0] + Math.max(...pts.map((p) => p[0]))) / f);
-  const y0 = Math.floor((M0[1] + Math.min(...pts.map((p) => p[1]))) / f), y1 = Math.floor((M0[1] + Math.max(...pts.map((p) => p[1]))) / f);
-  const cols = x1 - x0 + 1, rows = y1 - y0 + 1;
-  sat.lo = gpuTex(cols * 256, rows * 256, true); uni.uSatLo.value = sat.lo;
-  uni.uLoRect.value.set(x0 * f - M0[0], y0 * f - M0[1], cols * f, rows * f);
-  loadTiles(sat.lo, 13, x0, y0, cols, rows);
-  sat.hi = gpuTex(HI * 256, HI * 256, true); uni.uSatHi.value = sat.hi;
-  sat.mask = gpuTex(HI, HI, false); uni.uHiMask.value = sat.mask;
-}
-function updateHiRes() {   // sharp patch of z16 tiles around the view centre, moved when the view moves
-  if (!uni.uSatOn.value || !sat.hi) return;
-  if (camera.position.distanceTo(controls.target) > 14000) return;
-  const [px, py] = poly(controls.target.x + Ec, -controls.target.z + Nc);
-  const tx = Math.floor((M0[0] + px) / 256), ty = Math.floor((M0[1] + py) / 256);
-  if (sat.hiCenter && Math.abs(tx - sat.hiCenter[0]) < 3 && Math.abs(ty - sat.hiCenter[1]) < 3) return;
-  sat.hiCenter = [tx, ty]; sat.hiGen++;
-  const x0 = tx - HI / 2, y0 = ty - HI / 2;
-  sat.mask.image.data.fill(0); sat.mask.needsUpdate = true;   // old tiles stay in the texture but are masked out
-  uni.uHiRect.value.set(x0 * 256 - M0[0], y0 * 256 - M0[1], HI * 256, HI * 256); uni.uHiOn.value = 1;
-  loadTiles(sat.hi, 16, x0, y0, HI, HI, sat.hiGen);
-}
-$("lySat").addEventListener("change", (e) => {
-  const v = e.target.checked; uni.uSatOn.value = v ? 1 : 0; $("satAttrib").hidden = !v;
-  uni.uInkCol.value.set(...(v ? [0.99, 0.95, 0.78] : [0.16, 0.12, 0.09]));   // light ink reads on imagery
-  if (v && uni.uOpacity.value > 0.6) { uni.uOpacity.value = 0.6; $("opacity").value = "0.6"; }   // let the photo show through
-  if (v && !sat.started) startSatellite();
-  updateHiRes(); satStatus();
-});
-$("vOver").addEventListener("click", overview);
-$("vTop").addEventListener("click", () => {
-  const t = controls.target.clone(), d = Math.max(camera.position.distanceTo(t), 3000);
-  fly(t, t.clone().add(new THREE.Vector3(0, d, d * 0.002)));
-});
-if (!matchMedia("(max-width: 760px)").matches) $("layers").open = true;
-
-// ---------- run: draw only when something changed (camera, a setting, new imagery)
-let needsDraw = true;
-const redraw = () => { needsDraw = true; };
-$("layers").addEventListener("input", redraw); $("layers").addEventListener("change", redraw); $("layers").addEventListener("click", redraw);
-let viewW = 1, viewH = 1;
-function resize() { const r = view.getBoundingClientRect(); viewW = r.width; viewH = r.height;
-  renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); redraw(); }
-new ResizeObserver(resize).observe(view); resize();
-renderList();
-camera.position.set(0, 40000, 40000); controls.target.set(0, 0, 0); controls.update();
-overview(); if (anim) anim(performance.now() + 1e5);
-$("toast").remove();
-renderer.setAnimationLoop((now) => {
-  if (anim) { anim(now); needsDraw = true; }
-  if (controls.update()) needsDraw = true;
-  if (uni.uSatOn.value) {
-    updateHiRes();
-    if (sat.queue.length && now - sat.lastFlush > 120 && flushTiles()) { sat.lastFlush = now; needsDraw = true; }
-  }
-  if (!needsDraw) return;
-  needsDraw = false;
-  renderer.render(scene, camera);
-  placePins();
-});
-window.__map = { S, select, camera, controls, renderer, scene, uni, placePins, sat };
-</script>
+<script type="module" src="app.js"></script>

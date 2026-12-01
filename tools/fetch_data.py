@@ -2,7 +2,9 @@
 import math, json, pathlib, urllib.request, urllib.parse, time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"; (RAW / "terrarium").mkdir(parents=True, exist_ok=True)
-S, W, N, E = 45.07, -66.97, 45.47, -66.60
+# St. George History area: the 1984 article, the granite maps (west to St. Stephen) and
+# Crown grant sheets 162 and 166 (south to Campobello)
+S, W, N, E = 44.82, -67.42, 45.47, -66.60
 Z = 12
 def tile(lat, lon, z):
     n = 2 ** z
@@ -28,6 +30,6 @@ if not osm.exists():
  way["natural"="coastline"]({bb}); way["waterway"="riverbank"]({bb}); relation["waterway"="riverbank"]({bb});
 );
 out body; >; out skel qt;"""
-    req = urllib.request.Request("https://overpass-api.de/api/interpreter", data=urllib.parse.urlencode({"data": q}).encode(), headers={"User-Agent": "abandoned-settlements-map/0.1 (classroom history project)", "Accept": "application/json"})
+    req = urllib.request.Request("https://overpass-api.de/api/interpreter", data=urllib.parse.urlencode({"data": q}).encode(), headers={"User-Agent": "st-george-history-map/0.2 (classroom history project)", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=240) as r: osm.write_bytes(r.read())
 print("osm bytes", osm.stat().st_size)

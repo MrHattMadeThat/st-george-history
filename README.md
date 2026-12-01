@@ -1,5 +1,33 @@
-# Charlotte County Abandoned Settlements
+# St. George History
 
+A 3D map of St. George, New Brunswick and the country around it, with old maps and records laid over
+the real ground. Each dataset is a **module** with its own places, maps and dated events:
+
+- **Granite Industry**: Gwen Martin, *The Granite Industry of Southwestern New Brunswick: A Historical
+  Perspective* (NB Energy and Mines, 2013). Quarries 1-54, the granite sheds in town, company
+  histories and dates; the book's Maps 2, 3 and 4.
+- **Abandoned Settlements**: Llewellyn Spinney and Anita (Spinney) Grearson, "A History of Abandoned
+  Settlements in Charlotte County" (Saint Croix Courier, 1984), from the RootsWeb transcription. Its
+  four maps and 111 numbered sites.
+- **Crown Land Grants**: reference plans No. 162 (St. George and Pennfield parishes) and No. 166
+  (West Isles, Campobello, the Pennfield shore), NB Department of Lands & Mines.
+
+The **Maps** tab lists every map from every module: turn on as many as eight at once, set each one's
+strength and style (colour, see-through, or ink only in a colour of your choice), lift out the paper,
+reorder them, and swipe between the top map and the ones under it. The **Timeline** slides a window
+of years (5 to 100) along 1760-2020: places worked or dated in those years show, with that decade's
+events.
+
+## Adding a module
+1. Put the map image in `source/maps/` and give it control points and a mask in `tools/georef.py`
+   (`MAPS`). Check it with `python tools/georef.py check ID` (draws today's OSM water and roads on
+   it into `tmp/`). A map with only its corners known can be refined against today's shorelines
+   with `python tools/chamfer.py ID`; a sketch map can use `model="tps"` (warped through its points).
+2. Put its places and events in a data file like `tools/granite.py` and add a module block to
+   `tools/bake.py`.
+3. `python tools/bake.py` writes `web/data/modules.json` and the map images.
+
+## Original article notes
 A 3D map of Llewellyn Spinney and Anita (Spinney) Grearson's "A History of Abandoned Settlements in
 Charlotte County" (Saint Croix Courier, 11 April 1984), from the RootsWeb transcription at
 https://sites.rootsweb.com/~nbpstgeo/stge5g.htm. The article's four maps are fitted to real ground

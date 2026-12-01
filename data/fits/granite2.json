@@ -1,0 +1,22 @@
+{
+ "scene_to_px": [
+  [
+   0.05259456653967395,
+   0.00180213952967031,
+   -41965.74059968233
+  ],
+  [
+   0.001660388096140313,
+   -0.05250445750024574,
+   262681.1973030423
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "cost_px": 18.416641543563458,
+ "osm_points": 36487,
+ "how": "control-point fit refined by truncated chamfer against OSM coast, water (projective)"
+}
