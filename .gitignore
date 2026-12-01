@@ -1,0 +1,5 @@
+# Downloaded open data (refetch with: python tools/fetch_data.py)
+data/raw/
+# Scratch overlays and checks
+tmp/
+__pycache__/

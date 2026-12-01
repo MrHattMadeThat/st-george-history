@@ -1,0 +1,20 @@
+{
+ "scene_to_px": {
+  "m": [
+   [
+    0.11810814200939547,
+    0.00034271389865807577
+   ],
+   [
+    0.0003451529249319947,
+    -0.11894869403444795
+   ]
+  ],
+  "t": [
+   -81096.87772168659,
+   595344.4133192117
+  ]
+ },
+ "cost_px": 6.1189328486774945,
+ "how": "two-point rough fit (Trout Lake, Pennfield Corner) refined by bounded chamfer search vs OSM water + main roads"
+}
