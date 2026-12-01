@@ -189,8 +189,27 @@ for e in ways.values():
     pts = np.array(pts); z = elev_at(pts[:, 0], pts[:, 1])
     roads.append({"c": MAIN[t["highway"]], "name": t.get("name", ""), "p": np.round(np.c_[pts - [E0, N0], z], 1).ravel().tolist()})
 
+# ---------- satellite tiles (Web Mercator): quadratic from scene offset (km from centre) to
+# z16 mercator pixels relative to the centre's z16 pixel. Max error about 0.1 px (15 cm).
+Ec, Nc = (E0 + E1) / 2, (N0 + N1) / 2
+def merc16(lon, lat):
+    n = 256 * 2 ** 16
+    return (np.asarray(lon) + 180) / 360 * n, (1 - np.arcsinh(np.tan(np.radians(np.asarray(lat)))) / np.pi) / 2 * n
+m0 = np.array(merc16(*scene_to_ll(Ec, Nc)), dtype=float)
+g = np.linspace(-1.1, 1.1, 25)
+DX, DY = np.meshgrid(g * (E1 - E0) / 2000, g * (N1 - N0) / 2000); DX, DY = DX.ravel(), DY.ravel()
+lo, la = scene_to_ll(Ec + DX * 1000, Nc + DY * 1000); MX, MY = merc16(lo, la)
+TERMS = [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)]          # dx^i * dy^j
+Aq = np.stack([DX ** i * DY ** j for i, j in TERMS], 1)
+cx, *_ = np.linalg.lstsq(Aq, MX - m0[0], rcond=None); cy, *_ = np.linalg.lstsq(Aq, MY - m0[1], rcond=None)
+sat_err = float(max(np.abs(Aq @ cx - (MX - m0[0])).max(), np.abs(Aq @ cy - (MY - m0[1])).max()))
+print("satellite fit max error z16 px", round(sat_err, 3))
+sat = {"z": 16, "m0": m0.tolist(), "terms": "1, dx, dy, dx^2, dx*dy, dy^2 (dx, dy in km east/north of the scene centre)",
+       "cx": cx.tolist(), "cy": cy.tolist(), "max_error_px": round(sat_err, 3)}
+
 scene = {
     "frame": "WGS84 / UTM zone 19N (EPSG:32619), metres",
+    "sat": sat,
     "bounds": [E0, N0, E1, N1], "grid": [GW, GH], "base_res_m": RES,
     "maps": maps, "sites": sites, "landmarks": landmarks, "roads": roads,
     "settlements": {k: {kk: vv for kk, vv in v.items() if kk != "sites"} for k, v in article.SETTLEMENTS.items()},

@@ -179,6 +179,8 @@ h1 { margin: 0; font: 700 30px/1.02 var(--f-display); letter-spacing: .01em; tex
     <details class="layers" id="layers">
       <summary>Layers</summary>
       <div class="rows">
+        <div class="row"><label><input type="checkbox" id="lySat"> Satellite (today)</label><span class="hint" id="satStatus"></span></div>
+        <div class="divider"></div>
         <div class="row"><label><input type="checkbox" id="lyTopo" checked> Article maps 2–4</label></div>
         <div class="row"><label><input type="checkbox" id="lyKey"> Key map (old county map)</label></div>
         <div class="row"><span>Map strength</span><input type="range" id="opacity" min="0" max="1" step="0.05" value="0.85" aria-label="Map strength"></div>
@@ -195,7 +197,7 @@ h1 { margin: 0; font: 700 30px/1.02 var(--f-display); letter-spacing: .01em; tex
     </details>
 
     <article class="card" id="card" hidden aria-live="polite"></article>
-    <div class="help">Drag to move · right-drag or two fingers to tilt and turn · scroll to zoom</div>
+    <div class="help"><span id="satAttrib" hidden>Imagery © Esri, Maxar, Earthstar Geographics · </span>Drag to move · right-drag or two fingers to tilt and turn · scroll to zoom</div>
     <div class="toast" id="toast">Loading terrain…</div>
   </main>
 </div>
@@ -270,17 +272,40 @@ const uni = {
   uA1: { value: aff[0] }, uA2: { value: aff[1] }, uA3: { value: aff[2] }, uA4: { value: aff[3] },
   uOn: { value: new THREE.Vector4(0, 1, 1, 1) }, uOpacity: { value: 0.85 }, uInk: { value: 1 }, uFrames: { value: 1 },
   uExt: { value: new THREE.Vector4(E0 - Ec, N0 - Nc, E1 - E0, N1 - N0) }, uExag: { value: exag },
+  // satellite: quadratic scene(km from centre) -> z16 mercator px from centre, then two tile mosaics
+  uSatOn: { value: 0 }, uSatLo: { value: null }, uSatHi: { value: null },
+  uCx0: { value: new THREE.Vector3(...S.sat.cx.slice(0, 3)) }, uCx1: { value: new THREE.Vector3(...S.sat.cx.slice(3)) },
+  uCy0: { value: new THREE.Vector3(...S.sat.cy.slice(0, 3)) }, uCy1: { value: new THREE.Vector3(...S.sat.cy.slice(3)) },
+  uLoRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uHiRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uHiOn: { value: 0 },
+  uInkCol: { value: new THREE.Vector3(0.16, 0.12, 0.09) },
 };
 const mat = new THREE.ShaderMaterial({
   uniforms: uni,
   vertexShader: /* glsl */`
-    uniform float uExag; varying vec2 vEN; varying float vH;
+    uniform float uExag; varying vec2 vEN; varying float vH; varying vec3 vN;
     void main() { vec4 w = modelMatrix * vec4(position, 1.0); vEN = vec2(w.x, -w.z); vH = position.z;
+      vN = normalize(vec3(normal.x, normal.y / uExag, normal.z));   // world normal under the y-only scale
       gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragmentShader: /* glsl */`
-    uniform sampler2D uBase, uM1, uM2, uM3, uM4; uniform mat3 uA1, uA2, uA3, uA4;
-    uniform vec4 uOn, uExt; uniform float uOpacity, uInk, uFrames; varying vec2 vEN;
-    const vec3 INK = vec3(0.16, 0.12, 0.09); const vec3 PAPER = vec3(0.96, 0.95, 0.91);
+    uniform sampler2D uBase, uM1, uM2, uM3, uM4, uSatLo, uSatHi; uniform mat3 uA1, uA2, uA3, uA4;
+    uniform vec4 uOn, uExt, uLoRect, uHiRect; uniform float uOpacity, uInk, uFrames, uSatOn, uHiOn;
+    uniform vec3 uCx0, uCx1, uCy0, uCy1, uInkCol; varying vec2 vEN; varying vec3 vN;
+    #define INK uInkCol
+    const vec3 PAPER = vec3(0.96, 0.95, 0.91);
+    vec3 satellite(vec3 base) {
+      vec2 d = vEN / 1000.0; vec3 t0 = vec3(1.0, d.x, d.y), t1 = vec3(d.x * d.x, d.x * d.y, d.y * d.y);
+      vec2 p = vec2(dot(uCx0, t0) + dot(uCx1, t1), dot(uCy0, t0) + dot(uCy1, t1));   // z16 px from centre
+      vec2 lo = (p - uLoRect.xy) / uLoRect.zw;
+      vec4 s = texture2D(uSatLo, clamp(lo, 0.0, 1.0));
+      vec3 col = mix(base, s.rgb, s.a);
+      if (uHiOn > 0.5) {
+        vec2 hi = (p - uHiRect.xy) / uHiRect.zw;
+        vec2 m = min(hi, 1.0 - hi);
+        if (min(m.x, m.y) > 0.0) { vec4 h = texture2D(uSatHi, hi); col = mix(col, h.rgb, h.a * smoothstep(0.0, 0.06, min(m.x, m.y))); }
+      }
+      float sun = max(dot(normalize(vN), normalize(vec3(-0.55, 1.0, -0.45))), 0.0);
+      return col * (0.62 + 0.48 * sun);
+    }
     vec3 layer(vec3 col, sampler2D t, mat3 A, float on, float frame) {
       if (on < 0.5) return col;
       vec2 uv = (A * vec3(vEN, 1.0)).xy;
@@ -298,6 +323,7 @@ const mat = new THREE.ShaderMaterial({
     void main() {
       vec2 buv = vec2((vEN.x - uExt.x) / uExt.z, 1.0 - (vEN.y - uExt.y) / uExt.w);
       vec3 col = texture2D(uBase, buv).rgb;
+      if (uSatOn > 0.5) col = satellite(col);
       col = layer(col, uM1, uA1, uOn.x, 0.0);
       col = layer(col, uM2, uA2, uOn.y, 1.0);
       col = layer(col, uM3, uA3, uOn.z, 1.0);
@@ -309,6 +335,7 @@ const mat = new THREE.ShaderMaterial({
 mat.extensions = { derivatives: true };
 const geo = new THREE.PlaneGeometry(E1 - E0, N1 - N0, GW - 1, GH - 1);
 { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, H[i] / 10); }
+geo.computeVertexNormals();
 geo.rotateX(-Math.PI / 2);
 const terrain = new THREE.Mesh(geo, mat); world.add(terrain);
 world.scale.y = exag;
@@ -446,7 +473,7 @@ function renderList() {
   const paras = [...S.source.notes,
     "How the maps were joined: Maps 3 and 4 still show the 1 km grid of the 1:50,000 topographic sheet, so each was pinned to the ground from its printed grid numbers (about ±30 m). Map 2 shows no grid numbers, so it was fitted to today's lakes and roads (about ±50 m). The key map is a 19th-century county map, fitted only from the three boxes drawn on it, so it can be off by a kilometre or more.",
     "Site positions were read from the printed dots and numbers, so expect them to be within about 100 m. The gap between Maps 2 and 3 is real: the article had no map for Central Bonny River.",
-    ...S.data_credits];
+    ...S.data_credits, "Satellite layer: Esri World Imagery (Esri, Maxar, Earthstar Geographics and the GIS user community), loaded live while you use it. It shows the land today, not in 1984."];
   paras.forEach((t) => { const p = document.createElement("p"); p.textContent = t; ab.append(p); });
   const p = document.createElement("p"); p.innerHTML = `Article transcribed by ${S.source.transcriber}: <a href="${S.source.url}" target="_blank" rel="noopener">read it on RootsWeb</a>.`; ab.append(p);
   list.append(about);
@@ -544,7 +571,68 @@ $("lyNames").addEventListener("change", (e) => { showAll = e.target.checked; pla
 $("lyFrames").addEventListener("change", (e) => { uni.uFrames.value = e.target.checked ? 1 : 0; });
 $("exag").addEventListener("input", (e) => {
   const nx = +e.target.value, k = nx / exag; exag = nx; $("exagV").textContent = nx;
-  world.scale.y = exag; const dy = controls.target.y * (k - 1); controls.target.y += dy; camera.position.y += dy;
+  world.scale.y = exag; uni.uExag.value = exag; const dy = controls.target.y * (k - 1); controls.target.y += dy; camera.position.y += dy;
+});
+
+// ---------- satellite (Esri World Imagery, loaded live; tiles are Web Mercator)
+const SAT_URL = (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+const sat = { started: false, lo: null, hi: null, hiKey: "", hiGen: 0, dirty: new Set(), lastUpload: 0, ok: 0, bad: 0 };
+const M0 = S.sat.m0;
+const poly = (E, N) => { const dx = (E - Ec) / 1000, dy = (N - Nc) / 1000, t = [1, dx, dy, dx * dx, dx * dy, dy * dy];
+  return [t.reduce((a, v, i) => a + v * S.sat.cx[i], 0), t.reduce((a, v, i) => a + v * S.sat.cy[i], 0)]; };   // z16 px from centre
+function mosaicTex(cols, rows) {
+  const c = document.createElement("canvas"); c.width = cols * 256; c.height = rows * 256;
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.minFilter = THREE.LinearMipmapLinearFilter;
+  return { c, g: c.getContext("2d"), t };
+}
+function satStatus() {
+  const s = $("satStatus");
+  if (!uni.uSatOn.value) { s.textContent = ""; return; }
+  s.textContent = sat.bad && !sat.ok ? "couldn't load" : sat.pending ? "loading…" : "";
+}
+function loadTiles(m, z, x0, y0, cols, rows, gen) {
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const img = new Image(); img.crossOrigin = "anonymous"; sat.pending = (sat.pending || 0) + 1;
+    img.onload = () => { sat.pending--; if (gen !== undefined && gen !== sat.hiGen) return;
+      m.g.drawImage(img, i * 256, j * 256); sat.dirty.add(m); sat.ok++; satStatus(); };
+    img.onerror = () => { sat.pending--; sat.bad++; satStatus(); };
+    img.src = SAT_URL(z, x0 + i, y0 + j);
+  }
+  satStatus();
+}
+function startSatellite() {
+  sat.started = true;
+  // whole area at z13: tile range from the scene corners
+  const pts = [[E0, N0], [E1, N0], [E0, N1], [E1, N1], [Ec, N0], [Ec, N1]].map(([E, N]) => poly(E, N));
+  const f = 8 * 256;   // z16 px per z13 tile
+  const x0 = Math.floor((M0[0] + Math.min(...pts.map((p) => p[0]))) / f), x1 = Math.floor((M0[0] + Math.max(...pts.map((p) => p[0]))) / f);
+  const y0 = Math.floor((M0[1] + Math.min(...pts.map((p) => p[1]))) / f), y1 = Math.floor((M0[1] + Math.max(...pts.map((p) => p[1]))) / f);
+  const cols = x1 - x0 + 1, rows = y1 - y0 + 1;
+  sat.lo = mosaicTex(cols, rows); uni.uSatLo.value = sat.lo.t;
+  uni.uLoRect.value.set(x0 * f - M0[0], y0 * f - M0[1], cols * f, rows * f);
+  loadTiles(sat.lo, 13, x0, y0, cols, rows);
+  sat.hi = mosaicTex(12, 12); uni.uSatHi.value = sat.hi.t;
+}
+function updateHiRes() {   // sharp 12 x 12 patch of z16 tiles (about 5 km) around the view centre
+  if (!uni.uSatOn.value || !sat.hi) return;
+  const dist = camera.position.distanceTo(controls.target);
+  if (dist > 14000) return;
+  const [px, py] = poly(controls.target.x + Ec, -controls.target.z + Nc);
+  const tx = Math.floor((M0[0] + px) / 256), ty = Math.floor((M0[1] + py) / 256);
+  if (sat.hiCenter && Math.abs(tx - sat.hiCenter[0]) < 3 && Math.abs(ty - sat.hiCenter[1]) < 3) return;
+  sat.hiCenter = [tx, ty]; sat.hiGen++;
+  const x0 = tx - 6, y0 = ty - 6;
+  sat.hi.g.clearRect(0, 0, sat.hi.c.width, sat.hi.c.height); sat.hi.t.needsUpdate = true;
+  uni.uHiRect.value.set(x0 * 256 - M0[0], y0 * 256 - M0[1], 12 * 256, 12 * 256); uni.uHiOn.value = 1;
+  loadTiles(sat.hi, 16, x0, y0, 12, 12, sat.hiGen);
+}
+$("lySat").addEventListener("change", (e) => {
+  const v = e.target.checked; uni.uSatOn.value = v ? 1 : 0; $("satAttrib").hidden = !v;
+  uni.uInkCol.value.set(...(v ? [0.99, 0.95, 0.78] : [0.16, 0.12, 0.09]));   // light ink reads on imagery
+  if (v && uni.uOpacity.value > 0.6) { uni.uOpacity.value = 0.6; $("opacity").value = "0.6"; }   // let the photo show through
+  if (v && !sat.started) startSatellite();
+  updateHiRes(); satStatus();
 });
 $("vOver").addEventListener("click", overview);
 $("vTop").addEventListener("click", () => {
@@ -563,6 +651,10 @@ $("toast").remove();
 renderer.setAnimationLoop((now) => {
   if (anim) anim(now);
   controls.update();
+  if (uni.uSatOn.value) {
+    updateHiRes();
+    if (sat.dirty.size && now - sat.lastUpload > 300) { sat.dirty.forEach((m) => (m.t.needsUpdate = true)); sat.dirty.clear(); sat.lastUpload = now; }
+  }
   renderer.render(scene, camera);
   placePins();
 });
