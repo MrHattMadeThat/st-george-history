@@ -18,6 +18,8 @@ reorder them, and swipe between the top map and the ones under it. The **Timelin
 of years (5 to 100) along 1760-2020: places worked or dated in those years show, with that decade's
 events.
 
+**Live:** https://mrhattmadethat.github.io/st-george-history/ (every push to `main` deploys `web/`).
+
 ## Adding a module
 1. Put the map image in `source/maps/` and give it control points and a mask in `tools/georef.py`
    (`MAPS`). Check it with `python tools/georef.py check ID` (draws today's OSM water and roads on
@@ -33,7 +35,6 @@ Charlotte County" (Saint Croix Courier, 11 April 1984), from the RootsWeb transc
 https://sites.rootsweb.com/~nbpstgeo/stge5g.htm. The article's four maps are fitted to real ground
 and draped over terrain, with every numbered site linked to what the article says about it.
 
-**Live:** https://mrhattmadethat.github.io/abandoned-settlements/ (every push to `main` deploys `web/`).
 
 - `web/`: the viewer (`index.html`, three.js from jsDelivr) and its baked data. To run it locally,
   double-click `start-map.bat` (serves `web/` on http://localhost:5661); opening `index.html`
