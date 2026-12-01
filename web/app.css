@@ -162,7 +162,12 @@ h1 { margin: 0; font: 700 31px/1.02 var(--f-display); letter-spacing: .01em; tex
 .pin.sq .dot { border-radius: 3px; }
 .pin .lbl { font: 600 13px/1 var(--f-display); color: #1d1b17; white-space: nowrap; letter-spacing: .02em; display: none;
   text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; }
-.pin.named .lbl, .pin:hover .lbl, .pin.sel .lbl, .pin.event .lbl { display: block; }
+.pin.named .lbl, .pin.hover .lbl, .pin.sel .lbl, .pin.event .lbl, .pin:focus-visible .lbl { display: block; }
+.pin.hover .dot { box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0,0,0,.5); }
+/* pins and labels never take the mouse, so drags and scrolls that start on them move the camera;
+   the map picks them by position instead (app.js, pinAt). They stay buttons for the keyboard. */
+.pin, .mark { pointer-events: none !important; }
+.view canvas:focus { outline: none; }
 .pin.sel .dot, .pin.event .dot { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c); }
 .pin.dim { opacity: .28; }
 .pin:focus-visible { outline: none; }

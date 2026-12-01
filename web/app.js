@@ -32,7 +32,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 50, 500000);
 const controls = new MapControls(camera, canvas);
 controls.enableDamping = !reduced; controls.dampingFactor = 0.12;
-controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 250; controls.maxDistance = 140000;
+controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 60; controls.maxDistance = 140000;
 controls.screenSpacePanning = false;
 let exag = 2;
 const world = new THREE.Group(); scene.add(world);
@@ -264,7 +264,8 @@ function placePins() {
     }
     if (vis !== p.vis) { p.el.hidden = !vis; p.vis = vis; }
     if (!vis) continue;
-    const tf = `translate(${((v3.x + 1) / 2 * w).toFixed(1)}px,${((1 - v3.y) / 2 * h).toFixed(1)}px)`;
+    p.sx = (v3.x + 1) / 2 * w; p.sy = (1 - v3.y) / 2 * h;
+    const tf = `translate(${p.sx.toFixed(1)}px,${p.sy.toFixed(1)}px)`;
     if (tf !== p.tf) { p.el.style.transform = tf; p.tf = tf; }
     const zi = 10000 - Math.round(p.d / 50);
     if (zi !== p.zi) { p.el.style.zIndex = zi; p.zi = zi; }
@@ -713,6 +714,117 @@ $("vTop").addEventListener("click", () => {
 });
 if (!matchMedia("(max-width: 760px)").matches) $("layers").open = true;
 
+// ---------- pointer, wheel and keys
+// Pins don't take the mouse (CSS pointer-events: none), so a drag or a scroll that starts on one still
+// moves the camera. A click that didn't move picks the pin under it; hovering shows its name.
+canvas.tabIndex = 0;
+function pinAt(cx, cy) {
+  let best = null, bd = Infinity;
+  for (const p of pinFor) {
+    if (!p.vis) continue;
+    const r = p.el.getBoundingClientRect();
+    if (cx < r.left - 4 || cx > r.right + 4 || cy < r.top - 4 || cy > r.bottom + 4) continue;
+    const dot = p.kind === "site" ? p.el.firstChild.getBoundingClientRect() : r;   // nearest dot wins in a cluster
+    const d = Math.hypot(cx - (dot.left + dot.right) / 2, cy - (dot.top + dot.bottom) / 2) - (p.zi || 0) * 1e-6;
+    if (d < bd) { best = p; bd = d; }
+  }
+  return best;
+}
+let downAt = null, hoverPin = null;
+canvas.addEventListener("pointerdown", (e) => { downAt = { x: e.clientX, y: e.clientY }; zoom.left = 0; canvas.focus({ preventScroll: true }); });
+canvas.addEventListener("pointerup", (e) => {
+  if (downAt && e.button === 0 && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) { const p = pinAt(e.clientX, e.clientY); if (p) p.el.click(); }
+  downAt = null;
+});
+let hoverQ = null;
+canvas.addEventListener("pointermove", (e) => {
+  if (e.buttons || e.pointerType === "touch") return;
+  if (hoverQ) return; hoverQ = requestAnimationFrame(() => { hoverQ = null;
+    const p = pinAt(e.clientX, e.clientY);
+    if (p !== hoverPin) { hoverPin?.el.classList.remove("hover"); p?.el.classList.add("hover"); hoverPin = p; canvas.style.cursor = p ? "pointer" : ""; }
+  });
+});
+canvas.addEventListener("pointerleave", () => { hoverPin?.el.classList.remove("hover"); hoverPin = null; canvas.style.cursor = ""; });
+
+// the ground point under a screen position: march along the ray over the height field, then bisect
+const ray = new THREE.Raycaster();
+function groundAt(cx, cy) {
+  const r = canvas.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), camera);
+  const o = ray.ray.origin, d = ray.ray.direction, p = new THREE.Vector3();
+  const above = (t) => { p.copy(o).addScaledVector(d, t); return p.y - elevAt(p.x + Ec, -p.z + Nc) * exag; };
+  const step = Math.max(20, camera.position.distanceTo(controls.target) / 150);
+  let t0 = 0;
+  for (let t = step, i = 0; i < 1500; t += step, i++) {
+    if (above(t) < 0) { let a = t0, b = t; for (let k = 0; k < 24; k++) { const m = (a + b) / 2; above(m) < 0 ? (b = m) : (a = m); } above(b); return p.clone(); }
+    t0 = t;
+  }
+  return null;
+}
+// smooth zoom: each wheel notch adds to a pending zoom that is eased in over a few frames, scaling the
+// camera and its target about the ground point under the cursor (so that point stays put)
+const zoom = { left: 0, point: new THREE.Vector3() };
+function zoomBy(logF, point) { zoom.point.copy(point); zoom.left += logF; anim = null; }
+view.addEventListener("wheel", (e) => {
+  if (e.target !== canvas && !e.target.closest(".pins")) return;   // panels scroll as usual
+  e.preventDefault(); e.stopImmediatePropagation();
+  const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+  const hit = groundAt(e.clientX, e.clientY) || controls.target;
+  zoomBy(Math.max(-1, Math.min(1, dy * (e.ctrlKey ? 0.01 : 0.0016))), hit);
+}, { capture: true, passive: false });
+canvas.addEventListener("dblclick", (e) => { const hit = groundAt(e.clientX, e.clientY); if (hit) zoomBy(Math.log(0.4), hit); });
+function stepZoom(dt) {
+  if (Math.abs(zoom.left) < 1e-4) { zoom.left = 0; return false; }
+  let s = reduced ? zoom.left : zoom.left * Math.min(1, dt * 14);
+  const d = camera.position.distanceTo(controls.target);
+  const nd = Math.min(controls.maxDistance, Math.max(controls.minDistance, d * Math.exp(s)));
+  s = Math.log(nd / d); zoom.left = s === 0 ? 0 : zoom.left - s;
+  const f = Math.exp(s);
+  camera.position.sub(zoom.point).multiplyScalar(f).add(zoom.point);
+  controls.target.sub(zoom.point).multiplyScalar(f).add(zoom.point);
+  const floor = elevAt(camera.position.x + Ec, -camera.position.z + Nc) * exag + 15;   // never into a hill
+  if (camera.position.y < floor) camera.position.y = floor;
+  return true;
+}
+// keys: W A S D or arrows to move, Q E to turn, R F or + - to zoom; Shift goes faster
+const keys = new Set();
+const KEYMAP = { KeyW: "f", ArrowUp: "f", KeyS: "b", ArrowDown: "b", KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r",
+  KeyQ: "tl", KeyE: "tr", KeyR: "in", Equal: "in", NumpadAdd: "in", PageUp: "in", KeyF: "out", Minus: "out", NumpadSubtract: "out", PageDown: "out" };
+const keyBlocked = (t) => t.closest?.(".panel, .timeline, .layers, .card, input, select, textarea, [contenteditable]");
+addEventListener("keydown", (e) => {
+  const k = KEYMAP[e.code];
+  if (!k || e.ctrlKey || e.metaKey || e.altKey || keyBlocked(e.target)) return;
+  keys.add(k); keys.shift = e.shiftKey; e.preventDefault(); anim = null; redraw();
+});
+addEventListener("keyup", (e) => { const k = KEYMAP[e.code]; if (k) keys.delete(k); keys.shift = e.shiftKey; });
+addEventListener("blur", () => keys.clear());
+const kv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+function stepKeys(dt) {
+  if (!keys.size) return false;
+  const off = camera.position.clone().sub(controls.target), d = off.length(), fast = keys.shift ? 3 : 1;
+  const fwd = kv.set(-off.x, 0, -off.z).normalize(), right = new THREE.Vector3().crossVectors(fwd, up);
+  const mv = new THREE.Vector3(), sp = d * 0.8 * fast * dt;
+  if (keys.has("f")) mv.addScaledVector(fwd, sp); if (keys.has("b")) mv.addScaledVector(fwd, -sp);
+  if (keys.has("r")) mv.addScaledVector(right, sp); if (keys.has("l")) mv.addScaledVector(right, -sp);
+  if (mv.lengthSq()) {
+    const t = controls.target.clone().add(mv);
+    t.x = Math.max(E0 - Ec, Math.min(E1 - Ec, t.x)); t.z = Math.max(-(N1 - Nc), Math.min(-(N0 - Nc), t.z));
+    t.y += (elevAt(t.x + Ec, -t.z + Nc) * exag - t.y) * Math.min(1, dt * 4);   // follow the ground
+    camera.position.add(t.clone().sub(controls.target)); controls.target.copy(t);
+  }
+  const turn = (keys.has("tl") ? 1 : 0) - (keys.has("tr") ? 1 : 0);
+  if (turn) { off.applyAxisAngle(up, turn * 1.3 * fast * dt); camera.position.copy(controls.target).add(off); }
+  const z = (keys.has("out") ? 1 : 0) - (keys.has("in") ? 1 : 0);
+  if (z) zoomBy(z * 1.2 * fast * dt, controls.target);
+  return true;
+}
+// near plane follows the camera's height, so close-ups don't clip and far views keep depth precision
+function fitNear() {
+  const h = camera.position.y - elevAt(camera.position.x + Ec, -camera.position.z + Nc) * exag;
+  const n = Math.max(2, Math.min(60, h / 8));
+  if (Math.abs(n - camera.near) / camera.near > 0.15) { camera.near = n; camera.updateProjectionMatrix(); }
+}
+
 // ---------- a short message over the map
 let flashT = 0;
 function flash(msg) {
@@ -738,9 +850,14 @@ home(); if (anim) anim(performance.now() + 1e5);
 const tlSaved = store.get("tl", null);
 if (tlSaved) { tlStart.value = tlSaved.start; $("tlWin").value = String(tlSaved.win); if (tlSaved.on) setTimeline(true); }
 $("toast").remove();
+let lastT = performance.now();
 renderer.setAnimationLoop((now) => {
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   if (anim) { anim(now); needsDraw = true; }
+  if (stepKeys(dt)) needsDraw = true;
+  if (stepZoom(dt)) needsDraw = true;
   if (controls.update()) needsDraw = true;
+  if (needsDraw) fitNear();
   if (uni.uSatOn.value) {
     updateHiRes();
     if (sat.queue.length && now - sat.lastFlush > 120 && flushTiles()) { sat.lastFlush = now; needsDraw = true; }
@@ -750,4 +867,4 @@ renderer.setAnimationLoop((now) => {
   renderer.render(scene, camera);
   placePins();
 });
-window.__map = { S, MOD, MAPS, FEATS, select, camera, controls, renderer, scene, uni, placePins, sat, setMapOn, setTimeline, setSwipe, applySlots };
+window.__map = { S, MOD, MAPS, FEATS, select, groundAt, zoom, camera, controls, renderer, scene, uni, placePins, sat, setMapOn, setTimeline, setSwipe, applySlots };
