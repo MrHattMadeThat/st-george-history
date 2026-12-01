@@ -105,7 +105,7 @@ h1 { margin: 0; font: 700 30px/1.02 var(--f-display); letter-spacing: .01em; tex
 /* ---------- pins and labels over the canvas */
 .pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
 .pin { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; border: 0; padding: 0; background: none;
-  display: flex; align-items: center; gap: 5px; translate: -9px -9px; will-change: transform; }
+  display: flex; align-items: center; gap: 5px; translate: -9px -9px; }
 .pin .dot { min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--c); color: #fff; border: 1.5px solid #fff;
   font: 600 11px/15px var(--f-display); letter-spacing: .02em; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
 .pin .lbl { font: 600 13px/1 var(--f-display); color: #1d1b17; white-space: nowrap; letter-spacing: .02em; display: none;
@@ -117,7 +117,7 @@ h1 { margin: 0; font: 700 30px/1.02 var(--f-display); letter-spacing: .01em; tex
 .pin:focus-visible .dot { box-shadow: 0 0 0 3px var(--spruce); }
 .mark { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; border: 0; background: none; padding: 0;
   font: 600 12px/1 var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: #2a2620; white-space: nowrap;
-  text-shadow: 0 0 3px #f4f2ea, 0 0 3px #f4f2ea, 0 0 2px #f4f2ea; translate: -50% -50%; will-change: transform; }
+  text-shadow: 0 0 3px #f4f2ea, 0 0 3px #f4f2ea, 0 0 2px #f4f2ea; translate: -50% -50%; }
 .mark.settle { font-size: 15px; color: #6b3c0c; }
 .mark.road { font-style: italic; text-transform: none; letter-spacing: .03em; font-size: 13px; color: #6b2a1d; }
 
@@ -245,7 +245,7 @@ const elevAt = (E, N) => {   // bilinear from the baked grid
 const canvas = $("c"), view = $("view");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setClearColor(0x000000, 0);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // 1.5x looks the same on terrain and draws ~44% fewer pixels than 2x
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 50, 400000);
 const controls = new MapControls(camera, canvas);
@@ -276,7 +276,7 @@ const uni = {
   uSatOn: { value: 0 }, uSatLo: { value: null }, uSatHi: { value: null },
   uCx0: { value: new THREE.Vector3(...S.sat.cx.slice(0, 3)) }, uCx1: { value: new THREE.Vector3(...S.sat.cx.slice(3)) },
   uCy0: { value: new THREE.Vector3(...S.sat.cy.slice(0, 3)) }, uCy1: { value: new THREE.Vector3(...S.sat.cy.slice(3)) },
-  uLoRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uHiRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uHiOn: { value: 0 },
+  uLoRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uHiRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uHiOn: { value: 0 }, uHiMask: { value: null },
   uInkCol: { value: new THREE.Vector3(0.16, 0.12, 0.09) },
 };
 const mat = new THREE.ShaderMaterial({
@@ -287,21 +287,22 @@ const mat = new THREE.ShaderMaterial({
       vN = normalize(vec3(normal.x, normal.y / uExag, normal.z));   // world normal under the y-only scale
       gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragmentShader: /* glsl */`
-    uniform sampler2D uBase, uM1, uM2, uM3, uM4, uSatLo, uSatHi; uniform mat3 uA1, uA2, uA3, uA4;
+    uniform sampler2D uBase, uM1, uM2, uM3, uM4, uSatLo, uSatHi, uHiMask; uniform mat3 uA1, uA2, uA3, uA4;
     uniform vec4 uOn, uExt, uLoRect, uHiRect; uniform float uOpacity, uInk, uFrames, uSatOn, uHiOn;
     uniform vec3 uCx0, uCx1, uCy0, uCy1, uInkCol; varying vec2 vEN; varying vec3 vN;
     #define INK uInkCol
     const vec3 PAPER = vec3(0.96, 0.95, 0.91);
+    vec3 toLinear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
     vec3 satellite(vec3 base) {
       vec2 d = vEN / 1000.0; vec3 t0 = vec3(1.0, d.x, d.y), t1 = vec3(d.x * d.x, d.x * d.y, d.y * d.y);
       vec2 p = vec2(dot(uCx0, t0) + dot(uCx1, t1), dot(uCy0, t0) + dot(uCy1, t1));   // z16 px from centre
       vec2 lo = (p - uLoRect.xy) / uLoRect.zw;
       vec4 s = texture2D(uSatLo, clamp(lo, 0.0, 1.0));
-      vec3 col = mix(base, s.rgb, s.a);
+      vec3 col = mix(base, toLinear(s.rgb), s.a);
       if (uHiOn > 0.5) {
         vec2 hi = (p - uHiRect.xy) / uHiRect.zw;
         vec2 m = min(hi, 1.0 - hi);
-        if (min(m.x, m.y) > 0.0) { vec4 h = texture2D(uSatHi, hi); col = mix(col, h.rgb, h.a * smoothstep(0.0, 0.06, min(m.x, m.y))); }
+        if (min(m.x, m.y) > 0.0) { vec4 h = texture2D(uSatHi, hi); float ready = texture2D(uHiMask, hi).r; col = mix(col, toLinear(h.rgb), h.a * ready * smoothstep(0.0, 0.06, min(m.x, m.y))); }
       }
       float sun = max(dot(normalize(vN), normalize(vec3(-0.55, 1.0, -0.45))), 0.0);
       return col * (0.62 + 0.48 * sun);
@@ -398,7 +399,7 @@ for (const [k, st] of Object.entries(sets)) {
 let showAll = false, selected = null, filter = null;
 const v3 = new THREE.Vector3();
 function placePins() {
-  const r = view.getBoundingClientRect(), w = r.width, h = r.height;
+  const w = viewW, h = viewH;
   const dist = camera.position.distanceTo(controls.target);
   for (const p of pinFor) {
     const s = p.s; v3.set(s.E - Ec, (s.z ?? elevAt(s.E, s.N)) * exag + 12, -(s.N - Nc));
@@ -408,13 +409,16 @@ function placePins() {
     if (p.kind === "mark" && dist > 30000) vis = false;
     if (p.kind === "settle" && dist < 2500) vis = false;
     if (p.kind === "site" && dist > 60000) vis = false;
-    if (!vis) { p.el.hidden = true; continue; }
-    p.el.hidden = false;
-    p.el.style.transform = `translate(${(v3.x + 1) / 2 * w}px, ${(1 - v3.y) / 2 * h}px)`;
-    p.el.style.zIndex = String(10000 - Math.round(d / 10));
+    if (vis !== p.vis) { p.el.hidden = !vis; p.vis = vis; }
+    if (!vis) continue;
+    const tf = `translate(${((v3.x + 1) / 2 * w).toFixed(1)}px,${((1 - v3.y) / 2 * h).toFixed(1)}px)`;
+    if (tf !== p.tf) { p.el.style.transform = tf; p.tf = tf; }
+    const zi = 10000 - Math.round(d / 50);
+    if (zi !== p.zi) { p.el.style.zIndex = zi; p.zi = zi; }
     if (p.kind === "site") {
-      p.el.classList.toggle("named", showAll || d < 3500);
-      p.el.classList.toggle("dim", !!filter && !filter.has(s.id));
+      const named = showAll || d < 3500, dim = !!filter && !filter.has(s.id);
+      if (named !== p.named) { p.el.classList.toggle("named", named); p.named = named; }
+      if (dim !== p.dim) { p.el.classList.toggle("dim", dim); p.dim = dim; }
     }
   }
 }
@@ -575,31 +579,58 @@ $("exag").addEventListener("input", (e) => {
 });
 
 // ---------- satellite (Esri World Imagery, loaded live; tiles are Web Mercator)
+// Each tile is copied straight into a GPU texture (texSubImage2D), so a new tile costs 256x256 pixels,
+// not a re-upload of the whole mosaic. Mipmaps are rebuilt once per batch.
 const SAT_URL = (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
-const sat = { started: false, lo: null, hi: null, hiKey: "", hiGen: 0, dirty: new Set(), lastUpload: 0, ok: 0, bad: 0 };
+const HI = 12;   // sharp patch: HI x HI tiles at z16 (about 5 km)
+const sat = { started: false, lo: null, hi: null, mask: null, hiGen: 0, queue: [], lastFlush: 0, ok: 0, bad: 0, pending: 0 };
 const M0 = S.sat.m0;
 const poly = (E, N) => { const dx = (E - Ec) / 1000, dy = (N - Nc) / 1000, t = [1, dx, dy, dx * dx, dx * dy, dy * dy];
   return [t.reduce((a, v, i) => a + v * S.sat.cx[i], 0), t.reduce((a, v, i) => a + v * S.sat.cy[i], 0)]; };   // z16 px from centre
-function mosaicTex(cols, rows) {
-  const c = document.createElement("canvas"); c.width = cols * 256; c.height = rows * 256;
-  const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.minFilter = THREE.LinearMipmapLinearFilter;
-  return { c, g: c.getContext("2d"), t };
+function gpuTex(w, h, mip) {
+  const t = new THREE.DataTexture(new Uint8Array(w * h * 4), w, h, THREE.RGBAFormat);
+  // stored as plain RGBA8 (sRGB decoded in the shader): copying into an sRGB-format texture took ~12 ms
+  // per tile on Windows/ANGLE against ~0.3 ms for plain RGBA8
+  t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.unpackAlignment = 4;
+  t.generateMipmaps = mip; t.magFilter = mip ? THREE.LinearFilter : THREE.NearestFilter;
+  t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.NearestFilter;
+  if (mip) t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  t.needsUpdate = true; return t;
 }
 function satStatus() {
   const s = $("satStatus");
   if (!uni.uSatOn.value) { s.textContent = ""; return; }
   s.textContent = sat.bad && !sat.ok ? "couldn't load" : sat.pending ? "loading…" : "";
 }
-function loadTiles(m, z, x0, y0, cols, rows, gen) {
+function loadTiles(tex, z, x0, y0, cols, rows, gen) {
+  // fetch + createImageBitmap decodes each JPEG off the main thread, so uploads don't stall a frame
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const img = new Image(); img.crossOrigin = "anonymous"; sat.pending = (sat.pending || 0) + 1;
-    img.onload = () => { sat.pending--; if (gen !== undefined && gen !== sat.hiGen) return;
-      m.g.drawImage(img, i * 256, j * 256); sat.dirty.add(m); sat.ok++; satStatus(); };
-    img.onerror = () => { sat.pending--; sat.bad++; satStatus(); };
-    img.src = SAT_URL(z, x0 + i, y0 + j);
+    sat.pending++;
+    fetch(SAT_URL(z, x0 + i, y0 + j), { mode: "cors" })
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then((b) => createImageBitmap(b, { premultiplyAlpha: "none", colorSpaceConversion: "none" }))
+      .then((img) => { sat.ok++; if (gen === undefined || gen === sat.hiGen) sat.queue.push({ tex, img, i, j, gen }); else img.close(); })
+      .catch(() => { sat.bad++; })
+      .finally(() => { sat.pending--; satStatus(); });
   }
   satStatus();
+}
+const v2 = new THREE.Vector2();
+function flushTiles() {   // copy arrived tiles into their textures; rebuild mipmaps once per texture
+  const live = sat.queue.filter((t) => t.gen === undefined || t.gen === sat.hiGen);
+  sat.queue.filter((t) => !live.includes(t)).forEach((t) => t.img.close());
+  const q = live.slice(0, 24); sat.queue = live.slice(24);   // at most 24 tiles per frame
+  if (!q.length) return false;
+  const last = new Map(); q.forEach((t, k) => last.set(t.tex, k));
+  let maskChanged = false;
+  q.forEach((t, k) => {
+    t.tex.generateMipmaps = last.get(t.tex) === k;
+    renderer.copyTextureToTexture(v2.set(t.i * 256, t.j * 256), { image: t.img }, t.tex);
+    t.tex.generateMipmaps = true; t.img.close();
+    if (t.tex === sat.hi) { sat.mask.image.data[(t.j * HI + t.i) * 4] = 255; maskChanged = true; }
+  });
+  if (maskChanged) sat.mask.needsUpdate = true;
+  return true;
 }
 function startSatellite() {
   sat.started = true;
@@ -609,23 +640,23 @@ function startSatellite() {
   const x0 = Math.floor((M0[0] + Math.min(...pts.map((p) => p[0]))) / f), x1 = Math.floor((M0[0] + Math.max(...pts.map((p) => p[0]))) / f);
   const y0 = Math.floor((M0[1] + Math.min(...pts.map((p) => p[1]))) / f), y1 = Math.floor((M0[1] + Math.max(...pts.map((p) => p[1]))) / f);
   const cols = x1 - x0 + 1, rows = y1 - y0 + 1;
-  sat.lo = mosaicTex(cols, rows); uni.uSatLo.value = sat.lo.t;
+  sat.lo = gpuTex(cols * 256, rows * 256, true); uni.uSatLo.value = sat.lo;
   uni.uLoRect.value.set(x0 * f - M0[0], y0 * f - M0[1], cols * f, rows * f);
   loadTiles(sat.lo, 13, x0, y0, cols, rows);
-  sat.hi = mosaicTex(12, 12); uni.uSatHi.value = sat.hi.t;
+  sat.hi = gpuTex(HI * 256, HI * 256, true); uni.uSatHi.value = sat.hi;
+  sat.mask = gpuTex(HI, HI, false); uni.uHiMask.value = sat.mask;
 }
-function updateHiRes() {   // sharp 12 x 12 patch of z16 tiles (about 5 km) around the view centre
+function updateHiRes() {   // sharp patch of z16 tiles around the view centre, moved when the view moves
   if (!uni.uSatOn.value || !sat.hi) return;
-  const dist = camera.position.distanceTo(controls.target);
-  if (dist > 14000) return;
+  if (camera.position.distanceTo(controls.target) > 14000) return;
   const [px, py] = poly(controls.target.x + Ec, -controls.target.z + Nc);
   const tx = Math.floor((M0[0] + px) / 256), ty = Math.floor((M0[1] + py) / 256);
   if (sat.hiCenter && Math.abs(tx - sat.hiCenter[0]) < 3 && Math.abs(ty - sat.hiCenter[1]) < 3) return;
   sat.hiCenter = [tx, ty]; sat.hiGen++;
-  const x0 = tx - 6, y0 = ty - 6;
-  sat.hi.g.clearRect(0, 0, sat.hi.c.width, sat.hi.c.height); sat.hi.t.needsUpdate = true;
-  uni.uHiRect.value.set(x0 * 256 - M0[0], y0 * 256 - M0[1], 12 * 256, 12 * 256); uni.uHiOn.value = 1;
-  loadTiles(sat.hi, 16, x0, y0, 12, 12, sat.hiGen);
+  const x0 = tx - HI / 2, y0 = ty - HI / 2;
+  sat.mask.image.data.fill(0); sat.mask.needsUpdate = true;   // old tiles stay in the texture but are masked out
+  uni.uHiRect.value.set(x0 * 256 - M0[0], y0 * 256 - M0[1], HI * 256, HI * 256); uni.uHiOn.value = 1;
+  loadTiles(sat.hi, 16, x0, y0, HI, HI, sat.hiGen);
 }
 $("lySat").addEventListener("change", (e) => {
   const v = e.target.checked; uni.uSatOn.value = v ? 1 : 0; $("satAttrib").hidden = !v;
@@ -641,22 +672,29 @@ $("vTop").addEventListener("click", () => {
 });
 if (!matchMedia("(max-width: 760px)").matches) $("layers").open = true;
 
-// ---------- run
-function resize() { const r = view.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+// ---------- run: draw only when something changed (camera, a setting, new imagery)
+let needsDraw = true;
+const redraw = () => { needsDraw = true; };
+$("layers").addEventListener("input", redraw); $("layers").addEventListener("change", redraw); $("layers").addEventListener("click", redraw);
+let viewW = 1, viewH = 1;
+function resize() { const r = view.getBoundingClientRect(); viewW = r.width; viewH = r.height;
+  renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); redraw(); }
 new ResizeObserver(resize).observe(view); resize();
 renderList();
 camera.position.set(0, 40000, 40000); controls.target.set(0, 0, 0); controls.update();
 overview(); if (anim) anim(performance.now() + 1e5);
 $("toast").remove();
 renderer.setAnimationLoop((now) => {
-  if (anim) anim(now);
-  controls.update();
+  if (anim) { anim(now); needsDraw = true; }
+  if (controls.update()) needsDraw = true;
   if (uni.uSatOn.value) {
     updateHiRes();
-    if (sat.dirty.size && now - sat.lastUpload > 300) { sat.dirty.forEach((m) => (m.t.needsUpdate = true)); sat.dirty.clear(); sat.lastUpload = now; }
+    if (sat.queue.length && now - sat.lastFlush > 120 && flushTiles()) { sat.lastFlush = now; needsDraw = true; }
   }
+  if (!needsDraw) return;
+  needsDraw = false;
   renderer.render(scene, camera);
   placePins();
 });
-window.__map = { S, select, camera, controls };
+window.__map = { S, select, camera, controls, renderer, scene, uni, placePins, sat };
 </script>
