@@ -42,7 +42,7 @@ FEATURES = [
      "Laney lived on the north side of the Canal, the outlet of Lake Utopia. He rowed the stone home and kept it by his door until his wife objected. He later moved to Milltown and, about 1880, to Minneapolis, where he died in 1915 aged 93.",
      "General area only: Ganong says just \"the north side of the Canal\"."),
     ("wetmore", "find", "3", "St. George: Colonel Wetmore's", "town", -66.8270, 45.1276, [[1863, 1864]],
-     "Colonel A. J. Wetmore, the customs collector at St. George, bought the stone from Laney. The artist C. C. Ward, his son-in-law, drew it for the London Illustrated News of 16 July 1864. One story says Wetmore, Ward and a Passamaquoddy guide, Sebattis, brought it down the lake in their boat.",
+     "Colonel A. J. Wetmore, the customs collector at St. George, bought the stone from Laney. The artist C. C. Ward, his son-in-law, drew it for the London Illustrated News of 16 July 1864. One story says Wetmore, Ward and an Indigenous guide, Sebattis, brought it down the lake in their boat.",
      "The town, not a known house."),
     ("altar", "theory", "5", "Site of the reputed altar-temple", "story", None, None, None,
      "Local writers from 1873 on told of a stone \"altar\" or \"temple\" on a bluff near the Canal: a huge rounded stone on three short columns, which ship carpenters once tumbled into the valley. Leith Adams searched in 1873 and found no trace. Ganong found no account before 1873 and thought the story grew from the area's great jointed granite blocks, such as the leaning rock called Cleopatra's Needle.",
