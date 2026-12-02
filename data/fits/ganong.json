@@ -1,0 +1,22 @@
+{
+ "scene_to_px": [
+  [
+   0.19125191566490946,
+   0.006245568350930398,
+   -159196.06112333632
+  ],
+  [
+   0.006245568350930398,
+   -0.19125191566490957,
+   953777.572507593
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "cost_px": 25.562402496099846,
+ "m_per_px": 5.22592,
+ "how": "bounded similarity search against OSM Lake Utopia and Canal outlines (tools/fit_ganong.py)"
+}

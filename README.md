@@ -9,6 +9,9 @@ the real ground. Each dataset is a **module** with its own places, maps and date
 - **Abandoned Settlements**: Llewellyn Spinney and Anita (Spinney) Grearson, "A History of Abandoned
   Settlements in Charlotte County" (Saint Croix Courier, 1984), from the RootsWeb transcription. Its
   four maps and 111 numbered sites.
+- **Stone Medallion of Lake Utopia**: W. F. Ganong, "The Stone Medallion of Lake Utopia" (Royal
+  Society of Canada, 1921; public domain). The find site, Laney's house, St. Croix Island and the
+  reputed altar-temple, Ganong's own sketch map of the find site, and the paper's photograph.
 - **Crown Land Grants**: reference plans No. 162 (St. George and Pennfield parishes) and No. 166
   (West Isles, Campobello, the Pennfield shore), NB Department of Lands & Mines.
 

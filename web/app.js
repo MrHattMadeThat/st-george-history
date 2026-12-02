@@ -319,6 +319,7 @@ function renderData() {
     sec.append(head);
     const body = el("div", "mod-body"); body.hidden = true;
     body.append(el("p", "mod-blurb", m.blurb));
+    if (m.photo) body.append(photoFig(m.photo));
     body.append(el("div", "sub-title", "Maps"));
     const mm = el("div", "mini-maps");
     for (const mp of m.maps) {
@@ -347,6 +348,10 @@ function renderData() {
     ...S.data_credits, "Satellite layer: Esri World Imagery (Esri, Maxar, Earthstar Geographics and the GIS user community), loaded live while you use it. It shows the land today." ]
     .forEach((t) => ab.append(el("p", null, t)));
   about.append(ab); paneData.append(about);
+}
+function photoFig(ph) {
+  const fig = el("figure", "photo"); const img = el("img"); img.src = "data/" + ph.file; img.alt = ph.caption; img.loading = "lazy";
+  fig.append(img, el("figcaption", null, `${ph.caption} ${ph.credit}.`)); return fig;
 }
 function groupBlock(m, k) {
   const st = m.groups[k], ss = m.features.filter((s) => s.group === k);
@@ -493,10 +498,12 @@ function select(s, flyTo, event) {
   const { inn, left } = cardShell(s.color);
   const chip = el("div", "chip"); const sw = el("span", "swatch"); sw.style.setProperty("--c", s.color); chip.append(sw, el("span", null, st.name || m.title));
   left.append(chip, el("h2", null, s.name));
-  inn.append(el("div", "kind", `${m.kinds[s.kind] || s.kind} · No. ${s.label} on ${mp ? mp.title.split(":")[0] : "the map"}`));
+  inn.append(el("div", "kind", `${m.kinds[s.kind] || s.kind} · No. ${s.label}` + (mp ? ` on ${mp.title.split(":")[0]}` : "")));
   if (event) { inn.append(el("div", "when", `${event.year}: ${event.title}`), el("p", null, event.note)); }
   if (s.years) inn.append(el("div", "when", (s.kind === "quarry" ? "Worked " : s.kind === "shed" ? "In use " : "Dated ") + fmtYears(s.years)));
   if (s.note) inn.append(el("p", null, s.note));
+  if (s.photo && m.photo) inn.append(photoFig(m.photo));
+  if (s.approx) inn.append(el("p", "approx", "Where: " + s.approx));
   if (mp) {
     const fig = el("figure", "crop" + (mp.kind === "bw" ? " bw" : "")); const cv = el("canvas"); cv.width = 360; cv.height = 200;
     const mpp = (mp.foot[1][0] - mp.foot[0][0]) / mp.w, cw = Math.min(Math.max(900 / mpp, 120), 700), chh = cw * 200 / 360;

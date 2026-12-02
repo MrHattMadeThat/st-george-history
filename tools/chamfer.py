@@ -15,12 +15,17 @@ import georef
 CFG = {
     # granite Map 2: water is pure white; match its outline to OSM coast and lakes
     "granite2": dict(edges="white", kinds=("coast", "water"), min_len=2500, model="projective", cap=40),
+    # Ganong's 1921 sketch: black ink lines; match the lake and the Canal only (his river is schematic)
+    "ganong": dict(edges="ink", kinds=("water",), min_len=2000, model="affine", cap=60, lat_min=45.150),
 }
 
 def edge_image(mid, m):
     im = np.asarray(Image.open(ROOT / "source" / "maps" / m["image"]).convert("RGB")).astype(int)
     h, w = im.shape[:2]
     ok = georef.mask_image(m, (w, h))
+    if CFG[mid]["edges"] == "ink":
+        edge = (im.mean(2) < 150) & ok
+        return edge, ok
     water = (im.min(2) >= 246) & ok
     wi = Image.fromarray((water * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
     water = np.asarray(wi) > 0
@@ -40,6 +45,8 @@ def main(mid):
     D = dist(edge, cfg["cap"]); D[~ok] = cfg["cap"]
     pts = []
     for k, t, line in osm_lines(cfg["kinds"]):
+        if "lat_min" in cfg: line = [p for p in line if p[1] >= cfg["lat_min"]]
+        if len(line) < 2: continue
         sc = np.array([ll_to_scene(*p) for p in line])
         if len(sc) < 2: continue
         L = np.linalg.norm(np.diff(sc, axis=0), axis=1)

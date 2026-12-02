@@ -80,6 +80,15 @@ MAPS = {
              (1580, 868, -66.825182, 45.128039, "Brunswick St x South St (lower bridge)")],
         mask=[[(0, 0), (W4, 0), (W4, H4), (0, H4)]],
         accuracy="a stylised sketch, fitted to seven street corners (about +/-30 m)"),
+    # ---- W. F. Ganong, The Stone Medallion of Lake Utopia (1921), p. 91: his sketch of the find site
+    "ganong": dict(
+        image="ganong-map.png", space="scene", datum="NAD83", model="affine",
+        # rough start from the two ends of the Canal; tools/chamfer.py then fits the lake's outline
+        cps=[(760, 1100, -66.803244, 45.162609, "the Canal leaves Lake Utopia"),
+             (210, 1110, -66.835153, 45.158868, "the Canal joins the Magaguadavic")],
+        mask=[[(6, 6), (1203, 6), (1203, 1836), (6, 1836)]],
+        holes=[[(820, 1560), (1209, 1560), (1209, 1842), (820, 1842)]],
+        accuracy="fitted to the outline of Lake Utopia and the Canal; the river south to St. George is drawn loosely and does not line up"),
     # ---- Crown land grant reference plans (New Brunswick Department of Lands & Mines)
     "grant162": dict(
         image="grant-162.jpg", src=GRANT_162, space="ll", datum="NAD27", model="projective",

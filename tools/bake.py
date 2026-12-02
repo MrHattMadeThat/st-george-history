@@ -320,6 +320,39 @@ grants_mod = {
     "maps": [gr162, gr166, gr166w], "groupLabel": None, "order": [], "groups": {}, "features": [], "landmarks": [], "events": [], "kinds": {},
 }
 
+# ---------- the Stone Medallion of Lake Utopia (Ganong 1921): places from lon/lat, a photograph
+import medallion
+(OUT / "photos").mkdir(exist_ok=True)
+ph = Image.open(ROOT / "source/photos/utopia-medallion.png").convert("RGB"); ph.thumbnail((900, 900)); ph.save(OUT / "photos" / medallion.PHOTO["file"], quality=86)
+gmap, gfit, gimg = bake_georef("ganong", "ganong-1921.webp", "Ganong's map of the find site", 1921, "drawn 1921 (W. F. Ganong)", "colour", "multiply", True,
+                               "W. F. Ganong, Royal Society of Canada, 1921 (public domain)")
+mfeats = []
+for fid, grp, lab, name, kind, lon, lat, years, note, approx in medallion.FEATURES:
+    on_map = fid in medallion.MAP_PX
+    if on_map:
+        x, y = medallion.MAP_PX[fid]; E, N = gfit.px_to_scene(np.array([x], float), np.array([y], float)); E, N = float(E[0]), float(N[0]); lon, lat = scene_to_ll(E, N)
+    else: E, N = ll_to_scene(lon, lat)
+    f = {"id": fid, "group": grp, "label": lab, "name": name, "kind": kind, "map": "ganong" if on_map else None, "E": round(E, 1), "N": round(N, 1),
+         "lat": round(lat, 6), "lon": round(lon, 6), "z": round(elev1(E, N), 1), "note": note}
+    if years: f["years"] = years
+    if on_map: f["px"] = gimg(x, y)
+    if approx: f["approx"] = approx
+    if fid == "find": f["photo"] = "photos/" + medallion.PHOTO["file"]
+    mfeats.append(f)
+medallion_mod = {
+    "id": "medallion", "title": "Stone Medallion of Lake Utopia", "era": "1863-1921", "color": "#8e44ad",
+    "blurb": "A granite slab carved with a human head, found under the cliffs of Lake Utopia in 1863. W. F. Ganong's 1921 paper traces who found it and asks who carved it.",
+    "source": medallion.SOURCE, "photo": {**medallion.PHOTO, "file": "photos/" + medallion.PHOTO["file"]},
+    "maps": [gmap], "groupLabel": "The story", "order": list(medallion.GROUPS), "groups": medallion.GROUPS,
+    "features": mfeats, "kinds": {"site": "Find site", "house": "Home", "town": "Town", "island": "Island", "story": "Local story"},
+    "landmarks": [dict(name=n, kind=k, note=note, **dict(zip(("E", "N"), [round(float(v[0]), 1) for v in gfit.px_to_scene(np.array([px[0]], float), np.array([px[1]], float))])))
+                  for n, k, px, note in medallion.LANDMARKS],
+}
+for l in medallion_mod["landmarks"]: l["z"] = round(elev1(l["E"], l["N"]), 1)
+medallion_mod.update({
+    "events": [dict(year=y, title=t, note=n, **({"at": a} if a else {})) for y, t, n, a in medallion.EVENTS],
+})
+
 # ---------- modern roads (OSM), densified so they can be draped
 MAIN = {"primary": 1, "secondary": 1, "tertiary": 2, "unclassified": 2, "residential": 3, "trunk": 1}
 roads = []
@@ -359,7 +392,7 @@ scene = {
     "data_credits": ["Elevation: AWS Terrain Tiles (Mapzen Terrarium; NRCan CDEM and others)", "Lakes, rivers, modern roads: (c) OpenStreetMap contributors, ODbL"],
 }
 (OUT / "scene.json").write_text(json.dumps(scene, separators=(",", ":")), encoding="utf-8")
-mods = {"terms": TERMS, "modules": [granite_mod, settlements, grants_mod]}
+mods = {"terms": TERMS, "modules": [granite_mod, settlements, medallion_mod, grants_mod]}
 (OUT / "modules.json").write_text(json.dumps(mods, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 for old in ["maps/map1.png", "maps/map2.png", "maps/map3.png", "maps/map4.png"]:
     (OUT / old).unlink(missing_ok=True)

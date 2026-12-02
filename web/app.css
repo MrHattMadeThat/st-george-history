@@ -126,6 +126,10 @@ h1 { margin: 0; font: 700 31px/1.02 var(--f-display); letter-spacing: .01em; tex
 .inks button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
 .rowbtns { display: flex; gap: 6px; flex-wrap: wrap; }
 .loading { font: 11.5px var(--f-mono); color: var(--ink-2); }
+.photo { margin: 0; display: grid; gap: 4px; }
+.photo img { width: 100%; max-width: 260px; height: auto; border-radius: 6px; border: 1px solid var(--rule); background: #f1ead7; }
+.photo figcaption { font-size: 12px; color: var(--ink-2); max-width: 52ch; }
+.approx { font-size: 13px !important; color: var(--ink-2); font-style: italic; }
 .acc { font-size: 12px; color: var(--ink-2); margin: 0; }
 
 /* ---------- ground controls */
